@@ -117,6 +117,10 @@ python scripts/train_skeleton_action_classifier.py \
   --model tcn \
   --deduplicate \
   --output_dir runs/skeleton_action_tcn
+
+or
+
+python scripts/train_skeleton_action_classifier.py --epochs 40 --batch_size 32 --num_workers 2 --model tcn --deduplicate --output_dir runs/skeleton_action_tcn
 ```
 
 ### 2) 训练前沿候选模型
