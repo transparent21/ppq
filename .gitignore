@@ -3,3 +3,8 @@ data
 data/
 
 
+.vscode/
+
+*/raw_data/
+
+*/__pycache__/
