@@ -1,0 +1,9 @@
+{
+  "backhand-block": 0,
+  "backhand-flick": 1,
+  "backhand-topspin": 2,
+  "forehand-drive": 3,
+  "forehand-flick": 4,
+  "forehand-lob": 5,
+  "forehand-topspin": 6
+}

@@ -1,10 +1,11 @@
 import argparse
 import json
 import os
-from collections import Counter, defaultdict
+from collections import Counter
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SEGMENTS_DIR = os.path.join(ROOT, 'ppq_tcn_dataset', 'raw_data', 'frames', 'segments')
+VIDEOS_DIR = os.path.join(ROOT, 'ppq_tcn_dataset', 'raw_data', 'videos')
 ANNOTATIONS_DIR = os.path.join(ROOT, 'ppq_tcn_dataset', 'annotations')
 LABEL_MAP_PATH = os.path.join(ANNOTATIONS_DIR, 'label_map.json')
 SEGMENT_LABEL_MAP_PATH = os.path.join(ANNOTATIONS_DIR, 'segment_label_map.json')
@@ -17,6 +18,63 @@ def load_json(path):
 
 def ensure_annotations_dir():
     os.makedirs(ANNOTATIONS_DIR, exist_ok=True)
+
+
+def _is_video_file(filename):
+    ext = os.path.splitext(filename)[1].lower()
+    return ext in {'.mp4', '.mov', '.avi', '.mkv', '.wmv', '.flv'}
+
+
+def _is_video_id_stem(stem):
+    # Keep only numeric IDs like 001, 012, 26.
+    return stem.isdigit()
+
+
+def ensure_label_maps():
+    if os.path.isfile(LABEL_MAP_PATH) and os.path.isfile(SEGMENT_LABEL_MAP_PATH):
+        return
+
+    if not os.path.isdir(VIDEOS_DIR):
+        raise FileNotFoundError(
+            f"Missing label maps and videos directory not found for bootstrap: {VIDEOS_DIR}"
+        )
+
+    label_dirs = sorted(
+        d for d in os.listdir(VIDEOS_DIR)
+        if os.path.isdir(os.path.join(VIDEOS_DIR, d))
+    )
+    if not label_dirs:
+        raise RuntimeError(
+            "Cannot bootstrap label maps: no class folders found under raw_data/videos"
+        )
+
+    label_map = {label_name: idx for idx, label_name in enumerate(label_dirs)}
+    segment_label_map = {}
+
+    for label_name in label_dirs:
+        label_id = label_map[label_name]
+        label_path = os.path.join(VIDEOS_DIR, label_name)
+        for filename in sorted(os.listdir(label_path)):
+            file_path = os.path.join(label_path, filename)
+            if not os.path.isfile(file_path) or not _is_video_file(filename):
+                continue
+            stem = os.path.splitext(filename)[0]
+            if not _is_video_id_stem(stem):
+                continue
+            video_id = stem.zfill(3)
+            segment_label_map[video_id] = label_id
+
+    if not segment_label_map:
+        raise RuntimeError(
+            "Cannot bootstrap segment_label_map: no numeric video IDs found in raw_data/videos"
+        )
+
+    write_json(LABEL_MAP_PATH, label_map)
+    write_json(SEGMENT_LABEL_MAP_PATH, segment_label_map)
+    print(
+        f"Bootstrapped missing maps: {LABEL_MAP_PATH}, {SEGMENT_LABEL_MAP_PATH} "
+        f"(labels={len(label_map)}, videos={len(segment_label_map)})"
+    )
 
 
 def collect_samples():
@@ -89,6 +147,7 @@ def main():
     args = parser.parse_args()
 
     ensure_annotations_dir()
+    ensure_label_maps()
     samples, missing_vids, missing_files = collect_samples()
 
     write_json(args.output, samples)

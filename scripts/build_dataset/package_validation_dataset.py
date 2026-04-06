@@ -6,7 +6,7 @@ import zipfile
 from pathlib import Path
 from typing import Dict, List
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DATASET_DIR = ROOT / "ppq_tcn_dataset"
 ANNOTATIONS_DIR = DATASET_DIR / "annotations"
 

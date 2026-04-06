@@ -3,7 +3,7 @@ import argparse
 import zipfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SEGMENTS_ROOT = ROOT / 'ppq_tcn_dataset' / 'raw_data' / 'frames' / 'segments'
 
 IMAGE_EXTS = {'.png', '.jpg', '.jpeg', '.bmp', '.gif'}
