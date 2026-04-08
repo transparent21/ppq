@@ -1,0 +1,5 @@
+{
+  "tcn": "Dilated residual temporal convolution baseline",
+  "stgcn": "Spatial-temporal graph convolution network",
+  "transformer": "Skeleton Transformer encoder"
+}

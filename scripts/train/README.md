@@ -23,6 +23,11 @@ python scripts/train/train_skeleton_action_classifier.py --epochs 40 --batch_siz
 - `--annotation_files`: 输入标注列表（可传多个）
 - `--val_plan`: 固定验证集划分文件
 - `--explicit_val_video_ids`: 手动指定验证视频 id
+- `--split_method`: 划分方式，支持 `fixed_videos` / `random` / `stratified` / `group_random` / `group_kfold`
+- `--val_ratio`: 验证集比例（用于 `random` / `stratified` / `group_random`）
+- `--n_splits`: K 折数量（用于 `group_kfold`）
+- `--fold_index`: 当前 fold 编号（用于 `group_kfold`）
+- `--group_key`: 分组字段，默认 `video_id`（用于 `group_random` / `group_kfold`）
 - `--seq_len`: 序列长度
 - `--conf_threshold`: 关键点置信度阈值
 - `--deduplicate`: 去重样本
@@ -43,6 +48,41 @@ python scripts/train/train_skeleton_action_classifier.py --epochs 40 --batch_siz
 
 ```bash
 python scripts/train/train_skeleton_action_classifier.py --model tcn --deduplicate --output_dir runs/skeleton_action_tcn
+```
+
+### 1.1) 一键复现实验（least-sample fixed split + ST-GCN）
+
+```bash
+python scripts/run_stgcn_least_sample_fixed_split.py --amp
+```
+
+该命令会先生成 `ppq_tcn_dataset/annotations/validation_least_sample_plan.json`，再运行 ST-GCN 的 40 epoch 固定划分训练，输出到 `runs/skeleton_action_stgcn_least_sample_fixed_40ep`。
+
+### 1.2) 划分方式示例
+
+- `group_random`（默认，推荐）:
+```bash
+python scripts/train/train_skeleton_action_classifier.py --split_method group_random --val_ratio 0.2 --deduplicate
+```
+
+- `stratified`（按 label 分层）:
+```bash
+python scripts/train/train_skeleton_action_classifier.py --split_method stratified --val_ratio 0.2 --deduplicate
+```
+
+- `random`（按样本随机）:
+```bash
+python scripts/train/train_skeleton_action_classifier.py --split_method random --val_ratio 0.2 --deduplicate
+```
+
+- `fixed_videos`（固定 video_id）:
+```bash
+python scripts/train/train_skeleton_action_classifier.py --split_method fixed_videos --explicit_val_video_ids 019 020 021 022 023 024 025 026 --deduplicate
+```
+
+- `group_kfold`（按 video_id K 折）:
+```bash
+python scripts/train/train_skeleton_action_classifier.py --split_method group_kfold --n_splits 5 --fold_index 0 --deduplicate
 ```
 
 ### 2) ST-GCN

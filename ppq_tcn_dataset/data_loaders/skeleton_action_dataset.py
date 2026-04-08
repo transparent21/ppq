@@ -258,6 +258,201 @@ def split_samples_by_video_ids(samples: Sequence[Dict], val_video_ids: Sequence[
     return train_samples, val_samples
 
 
+def _validate_non_empty_split(train_samples: Sequence[Dict], val_samples: Sequence[Dict], split_method: str) -> None:
+    if not train_samples or not val_samples:
+        raise ValueError(
+            f"Invalid split for split_method='{split_method}': train={len(train_samples)}, val={len(val_samples)}"
+        )
+
+
+def split_samples_random(samples: Sequence[Dict], val_ratio: float, seed: int) -> Tuple[List[Dict], List[Dict]]:
+    if not 0.0 < val_ratio < 1.0:
+        raise ValueError("val_ratio must be in (0, 1)")
+    idx = list(range(len(samples)))
+    rng = random.Random(seed)
+    rng.shuffle(idx)
+
+    n_val = max(1, int(round(len(samples) * val_ratio)))
+    n_val = min(n_val, len(samples) - 1)
+    val_idx = set(idx[:n_val])
+
+    train_samples = [samples[i] for i in range(len(samples)) if i not in val_idx]
+    val_samples = [samples[i] for i in range(len(samples)) if i in val_idx]
+    _validate_non_empty_split(train_samples, val_samples, "random")
+    return train_samples, val_samples
+
+
+def split_samples_stratified(samples: Sequence[Dict], val_ratio: float, seed: int) -> Tuple[List[Dict], List[Dict]]:
+    if not 0.0 < val_ratio < 1.0:
+        raise ValueError("val_ratio must be in (0, 1)")
+
+    by_label: Dict[int, List[Dict]] = {}
+    for row in samples:
+        by_label.setdefault(int(row["label"]), []).append(row)
+
+    train_samples: List[Dict] = []
+    val_samples: List[Dict] = []
+    rng = random.Random(seed)
+
+    for label, group in sorted(by_label.items(), key=lambda x: x[0]):
+        local = list(group)
+        rng.shuffle(local)
+        if len(local) <= 1:
+            train_samples.extend(local)
+            continue
+        n_val = int(round(len(local) * val_ratio))
+        n_val = max(1, min(n_val, len(local) - 1))
+        val_samples.extend(local[:n_val])
+        train_samples.extend(local[n_val:])
+
+    _validate_non_empty_split(train_samples, val_samples, "stratified")
+    return train_samples, val_samples
+
+
+def split_samples_group_random(
+    samples: Sequence[Dict],
+    val_ratio: float,
+    seed: int,
+    group_key: str = "video_id",
+) -> Tuple[List[Dict], List[Dict]]:
+    if not 0.0 < val_ratio < 1.0:
+        raise ValueError("val_ratio must be in (0, 1)")
+
+    groups: Dict[str, List[Dict]] = {}
+    for row in samples:
+        key = str(row[group_key])
+        groups.setdefault(key, []).append(row)
+
+    group_ids = sorted(groups.keys())
+    rng = random.Random(seed)
+    rng.shuffle(group_ids)
+
+    n_val_groups = int(round(len(group_ids) * val_ratio))
+    n_val_groups = max(1, min(n_val_groups, len(group_ids) - 1))
+    val_group_set = set(group_ids[:n_val_groups])
+
+    train_samples: List[Dict] = []
+    val_samples: List[Dict] = []
+    for gid in group_ids:
+        if gid in val_group_set:
+            val_samples.extend(groups[gid])
+        else:
+            train_samples.extend(groups[gid])
+
+    _validate_non_empty_split(train_samples, val_samples, "group_random")
+    return train_samples, val_samples
+
+
+def split_samples_group_kfold(
+    samples: Sequence[Dict],
+    n_splits: int,
+    fold_index: int,
+    seed: int,
+    group_key: str = "video_id",
+) -> Tuple[List[Dict], List[Dict]]:
+    if n_splits < 2:
+        raise ValueError("n_splits must be >= 2")
+    if fold_index < 0 or fold_index >= n_splits:
+        raise ValueError("fold_index must be in [0, n_splits)")
+
+    groups: Dict[str, List[Dict]] = {}
+    for row in samples:
+        key = str(row[group_key])
+        groups.setdefault(key, []).append(row)
+
+    group_ids = sorted(groups.keys())
+    if len(group_ids) < n_splits:
+        raise ValueError(f"Not enough groups for KFold: groups={len(group_ids)}, n_splits={n_splits}")
+
+    rng = random.Random(seed)
+    rng.shuffle(group_ids)
+
+    fold_sizes = [len(group_ids) // n_splits] * n_splits
+    for i in range(len(group_ids) % n_splits):
+        fold_sizes[i] += 1
+
+    start = 0
+    fold_group_ids: List[List[str]] = []
+    for size in fold_sizes:
+        fold_group_ids.append(group_ids[start:start + size])
+        start += size
+
+    val_group_set = set(fold_group_ids[fold_index])
+
+    train_samples: List[Dict] = []
+    val_samples: List[Dict] = []
+    for gid in group_ids:
+        if gid in val_group_set:
+            val_samples.extend(groups[gid])
+        else:
+            train_samples.extend(groups[gid])
+
+    _validate_non_empty_split(train_samples, val_samples, "group_kfold")
+    return train_samples, val_samples
+
+
+def split_samples(
+    samples: Sequence[Dict],
+    split_method: str,
+    seed: int,
+    val_ratio: float,
+    val_video_ids: Optional[Sequence[str]] = None,
+    n_splits: int = 5,
+    fold_index: int = 0,
+    group_key: str = "video_id",
+) -> Tuple[List[Dict], List[Dict], Dict]:
+    method = split_method.lower().strip()
+
+    if method == "fixed_videos":
+        if not val_video_ids:
+            raise ValueError("split_method='fixed_videos' requires val_video_ids")
+        train_samples, val_samples = split_samples_by_video_ids(samples=samples, val_video_ids=val_video_ids)
+        _validate_non_empty_split(train_samples, val_samples, "fixed_videos")
+        return train_samples, val_samples, {"split_method": method, "val_video_ids": list(val_video_ids)}
+
+    if method == "random":
+        train_samples, val_samples = split_samples_random(samples=samples, val_ratio=val_ratio, seed=seed)
+        return train_samples, val_samples, {"split_method": method, "val_ratio": val_ratio, "seed": seed}
+
+    if method == "stratified":
+        train_samples, val_samples = split_samples_stratified(samples=samples, val_ratio=val_ratio, seed=seed)
+        return train_samples, val_samples, {"split_method": method, "val_ratio": val_ratio, "seed": seed}
+
+    if method == "group_random":
+        train_samples, val_samples = split_samples_group_random(
+            samples=samples,
+            val_ratio=val_ratio,
+            seed=seed,
+            group_key=group_key,
+        )
+        return train_samples, val_samples, {
+            "split_method": method,
+            "val_ratio": val_ratio,
+            "seed": seed,
+            "group_key": group_key,
+        }
+
+    if method == "group_kfold":
+        train_samples, val_samples = split_samples_group_kfold(
+            samples=samples,
+            n_splits=n_splits,
+            fold_index=fold_index,
+            seed=seed,
+            group_key=group_key,
+        )
+        return train_samples, val_samples, {
+            "split_method": method,
+            "n_splits": n_splits,
+            "fold_index": fold_index,
+            "seed": seed,
+            "group_key": group_key,
+        }
+
+    raise ValueError(
+        f"Unsupported split_method='{split_method}'. Supported: fixed_videos, random, stratified, group_random, group_kfold"
+    )
+
+
 def compute_class_weights(labels: Sequence[int], num_classes: int) -> torch.Tensor:
     counts = Counter(int(x) for x in labels)
     weights = np.ones((num_classes,), dtype=np.float32)
@@ -284,10 +479,28 @@ def build_train_val_datasets(
     deduplicate: bool = True,
     seed: int = 42,
     explicit_val_video_ids: Optional[Sequence[str]] = None,
+    split_method: str = "fixed_videos",
+    val_ratio: float = 0.2,
+    n_splits: int = 5,
+    fold_index: int = 0,
+    group_key: str = "video_id",
 ) -> Tuple[SkeletonActionDataset, SkeletonActionDataset, Dict]:
     samples = _load_annotations(annotation_paths=annotation_paths, deduplicate=deduplicate)
-    val_ids = _load_val_video_ids(plan_path=val_plan_path, val_ids=explicit_val_video_ids)
-    train_samples, val_samples = split_samples_by_video_ids(samples=samples, val_video_ids=val_ids)
+
+    val_ids: Optional[List[str]] = None
+    if split_method.lower().strip() == "fixed_videos":
+        val_ids = _load_val_video_ids(plan_path=val_plan_path, val_ids=explicit_val_video_ids)
+
+    train_samples, val_samples, split_meta = split_samples(
+        samples=samples,
+        split_method=split_method,
+        seed=seed,
+        val_ratio=val_ratio,
+        val_video_ids=val_ids,
+        n_splits=n_splits,
+        fold_index=fold_index,
+        group_key=group_key,
+    )
 
     train_ds = SkeletonActionDataset(
         samples=train_samples,
@@ -314,10 +527,15 @@ def build_train_val_datasets(
 
     meta = {
         "num_classes": num_classes,
-        "val_video_ids": val_ids,
+        "val_video_ids": val_ids or [],
+        "split": split_meta,
         "train_size": len(train_samples),
         "val_size": len(val_samples),
         "train_hist": summarize_label_hist(train_samples),
         "val_hist": summarize_label_hist(val_samples),
     }
     return train_ds, val_ds, {"class_weights": class_weights, "meta": meta, "samples": samples}
+
+
+def list_split_methods() -> List[str]:
+    return ["fixed_videos", "random", "stratified", "group_random", "group_kfold"]

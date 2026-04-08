@@ -39,16 +39,26 @@ def parse_args() -> argparse.Namespace:
         nargs="+",
         default=[
             "ppq_tcn_dataset/annotations/dataset.json",
-            "ppq_tcn_dataset/annotations/dataset_val_20260306.json",
         ],
     )
     parser.add_argument(
         "--val_plan",
         type=str,
-        default="ppq_tcn_dataset/annotations/validation_20260306_plan.json",
+        default="",
         help="Fixed val split definition with video_ids",
     )
     parser.add_argument("--explicit_val_video_ids", nargs="*", default=None)
+    parser.add_argument(
+        "--split_method",
+        type=str,
+        default="group_random",
+        choices=["fixed_videos", "random", "stratified", "group_random", "group_kfold"],
+        help="Train/val split strategy",
+    )
+    parser.add_argument("--val_ratio", type=float, default=0.2, help="Validation ratio for random/stratified/group splits")
+    parser.add_argument("--n_splits", type=int, default=5, help="Number of folds for group_kfold")
+    parser.add_argument("--fold_index", type=int, default=0, help="Fold index for group_kfold in [0, n_splits)")
+    parser.add_argument("--group_key", type=str, default="video_id", help="Group field for group_random/group_kfold")
     parser.add_argument("--seq_len", type=int, default=48)
     parser.add_argument("--conf_threshold", type=float, default=0.2)
     parser.add_argument("--deduplicate", action="store_true")
@@ -89,6 +99,11 @@ def prepare_dataloaders(args: argparse.Namespace):
         deduplicate=args.deduplicate,
         seed=args.seed,
         explicit_val_video_ids=args.explicit_val_video_ids,
+        split_method=args.split_method,
+        val_ratio=args.val_ratio,
+        n_splits=args.n_splits,
+        fold_index=args.fold_index,
+        group_key=args.group_key,
     )
 
     class_weights = bundle["class_weights"]

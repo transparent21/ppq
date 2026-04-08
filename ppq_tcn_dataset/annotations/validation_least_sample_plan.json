@@ -1,0 +1,123 @@
+{
+  "method": "least_sample_per_label",
+  "generated_at": "2026-04-06T06:51:49.781488+00:00",
+  "project_root": "D:\\work\\ppq",
+  "source_files": {
+    "dataset_summary": "D:\\work\\ppq\\ppq_tcn_dataset\\annotations\\dataset_summary.json",
+    "segment_label_map": "D:\\work\\ppq\\ppq_tcn_dataset\\annotations\\segment_label_map.json",
+    "dataset": "D:\\work\\ppq\\ppq_tcn_dataset\\annotations\\dataset.json",
+    "label_map": "D:\\work\\ppq\\ppq_tcn_dataset\\annotations\\label_map.json"
+  },
+  "video_ids": [
+    "022",
+    "020",
+    "019",
+    "024",
+    "025",
+    "026",
+    "023"
+  ],
+  "per_class": {
+    "0": {
+      "label_name": "backhand-block",
+      "selected_video_id": "022",
+      "selected_sample_count": 9,
+      "candidate_video_ids": [
+        "004",
+        "021",
+        "022"
+      ],
+      "candidate_sample_counts": {
+        "004": 145,
+        "021": 14,
+        "022": 9
+      }
+    },
+    "1": {
+      "label_name": "backhand-flick",
+      "selected_video_id": "020",
+      "selected_sample_count": 28,
+      "candidate_video_ids": [
+        "003",
+        "020"
+      ],
+      "candidate_sample_counts": {
+        "003": 102,
+        "020": 28
+      }
+    },
+    "2": {
+      "label_name": "backhand-topspin",
+      "selected_video_id": "019",
+      "selected_sample_count": 16,
+      "candidate_video_ids": [
+        "001",
+        "002",
+        "019"
+      ],
+      "candidate_sample_counts": {
+        "001": 62,
+        "002": 124,
+        "019": 16
+      }
+    },
+    "3": {
+      "label_name": "forehand-drive",
+      "selected_video_id": "024",
+      "selected_sample_count": 45,
+      "candidate_video_ids": [
+        "012",
+        "013",
+        "024"
+      ],
+      "candidate_sample_counts": {
+        "012": 200,
+        "013": 175,
+        "024": 45
+      }
+    },
+    "4": {
+      "label_name": "forehand-flick",
+      "selected_video_id": "025",
+      "selected_sample_count": 15,
+      "candidate_video_ids": [
+        "014",
+        "015",
+        "025"
+      ],
+      "candidate_sample_counts": {
+        "014": 50,
+        "015": 22,
+        "025": 15
+      }
+    },
+    "5": {
+      "label_name": "forehand-lob",
+      "selected_video_id": "026",
+      "selected_sample_count": 37,
+      "candidate_video_ids": [
+        "017",
+        "026"
+      ],
+      "candidate_sample_counts": {
+        "017": 77,
+        "026": 37
+      }
+    },
+    "6": {
+      "label_name": "forehand-topspin",
+      "selected_video_id": "023",
+      "selected_sample_count": 30,
+      "candidate_video_ids": [
+        "006",
+        "007",
+        "023"
+      ],
+      "candidate_sample_counts": {
+        "006": 46,
+        "007": 31,
+        "023": 30
+      }
+    }
+  }
+}

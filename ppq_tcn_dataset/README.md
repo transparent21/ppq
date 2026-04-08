@@ -102,15 +102,16 @@ print(len(samples), samples[0])
 
 ## 躯干骨架动作分类训练（PyTorch）
 
-新增训练脚本：`scripts/train_skeleton_action_classifier.py`，默认会平等合并两份标注：
-- `ppq_tcn_dataset/annotations/dataset.json`
-- `ppq_tcn_dataset/annotations/dataset_val_20260306.json`
+新增训练脚本：`scripts/train/train_skeleton_action_classifier.py`。
 
-并使用固定划分文件 `ppq_tcn_dataset/annotations/validation_20260306_plan.json` 中的 `video_ids` 作为验证集。
+当前默认只读取：
+- `ppq_tcn_dataset/annotations/dataset.json`
+
+并默认使用 `group_random` 划分方式（按 `video_id` 分组抽取验证集）。
 
 ### 1) 训练基线模型（TCN）
 ```bash
-python scripts/train_skeleton_action_classifier.py \
+python scripts/train/train_skeleton_action_classifier.py \
   --epochs 40 \
   --batch_size 32 \
   --num_workers 2 \
@@ -126,21 +127,48 @@ python scripts/train_skeleton_action_classifier.py --epochs 40 --batch_size 32 -
 ### 2) 训练前沿候选模型
 - ST-GCN:
 ```bash
-python scripts/train_skeleton_action_classifier.py --model stgcn --deduplicate --output_dir runs/skeleton_action_stgcn
+python scripts/train/train_skeleton_action_classifier.py --model stgcn --deduplicate --output_dir runs/skeleton_action_stgcn
 ```
 - Skeleton Transformer:
 ```bash
-python scripts/train_skeleton_action_classifier.py --model transformer --deduplicate --output_dir runs/skeleton_action_transformer
+python scripts/train/train_skeleton_action_classifier.py --model transformer --deduplicate --output_dir runs/skeleton_action_transformer
 ```
 
 ### 3) 仅评估（使用训练好的 checkpoint）
 ```bash
-python scripts/train_skeleton_action_classifier.py \
+python scripts/train/train_skeleton_action_classifier.py \
   --eval_only \
   --model tcn \
   --checkpoint runs/skeleton_action_tcn/best.pt \
   --deduplicate \
   --output_dir runs/skeleton_action_eval
+
+### 4) 多种训练/验证划分方式
+
+- 固定视频划分（你提供验证视频 id）:
+```bash
+python scripts/train/train_skeleton_action_classifier.py --split_method fixed_videos --explicit_val_video_ids 019 020 021 022 023 024 025 026 --deduplicate
+```
+
+- 随机划分:
+```bash
+python scripts/train/train_skeleton_action_classifier.py --split_method random --val_ratio 0.2 --deduplicate
+```
+
+- 分层划分（按 label）:
+```bash
+python scripts/train/train_skeleton_action_classifier.py --split_method stratified --val_ratio 0.2 --deduplicate
+```
+
+- 按视频分组随机划分（默认）:
+```bash
+python scripts/train/train_skeleton_action_classifier.py --split_method group_random --val_ratio 0.2 --deduplicate
+```
+
+- 按视频分组 K 折划分:
+```bash
+python scripts/train/train_skeleton_action_classifier.py --split_method group_kfold --n_splits 5 --fold_index 0 --deduplicate
+```
 ```
 
 输出目录将包含：

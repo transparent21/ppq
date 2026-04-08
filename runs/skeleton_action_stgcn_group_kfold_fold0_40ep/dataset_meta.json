@@ -1,0 +1,27 @@
+{
+  "num_classes": 7,
+  "val_video_ids": [],
+  "split": {
+    "split_method": "group_kfold",
+    "n_splits": 5,
+    "fold_index": 0,
+    "seed": 42,
+    "group_key": "video_id"
+  },
+  "train_size": 1137,
+  "val_size": 91,
+  "train_hist": {
+    "0": 145,
+    "1": 130,
+    "2": 202,
+    "3": 420,
+    "4": 65,
+    "5": 114,
+    "6": 61
+  },
+  "val_hist": {
+    "0": 23,
+    "4": 22,
+    "6": 46
+  }
+}
