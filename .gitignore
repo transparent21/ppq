@@ -7,7 +7,7 @@ data/
 
 */raw_data/
 
-!/raw_data/hit_docs
+!*/raw_data/hit_docs
 
 */__pycache__/
 
