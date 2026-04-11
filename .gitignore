@@ -5,9 +5,9 @@ data/
 
 .vscode/
 
-*/raw_data/
+*.png
 
-!*/raw_data/hit_docs
+*.mp4
 
 */__pycache__/
 
