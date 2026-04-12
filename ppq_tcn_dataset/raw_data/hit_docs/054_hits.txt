@@ -1,0 +1,13 @@
+# Hit Frame Labeling Results
+# Video File: 学习反手翻挑，充实接发球手段_先做搓球动作，手指手腕瞬间发力3.mp4
+# Video FPS: 30.00
+# Total Frames: 540
+# Labeling Time: 2026-04-06 19:31:57
+# Total Markers: 5
+# F key step: 3 frames
+# Format: Frame, Time(sec), Timecode
+57, 1.900, 00:00:01.900
+190, 6.333, 00:00:06.333
+328, 10.933, 00:00:10.933
+394, 13.133, 00:00:13.133
+469, 15.633, 00:00:15.633

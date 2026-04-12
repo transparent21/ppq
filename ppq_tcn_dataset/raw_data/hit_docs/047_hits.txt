@@ -1,0 +1,14 @@
+# Hit Frame Labeling Results
+# Video File: backhand-flick3-2.mp4
+# Video FPS: 30.00
+# Total Frames: 365
+# Labeling Time: 2026-04-06 19:43:12
+# Total Markers: 6
+# F key step: 3 frames
+# Format: Frame, Time(sec), Timecode
+30, 1.000, 00:00:01.000
+87, 2.900, 00:00:02.900
+141, 4.700, 00:00:04.700
+195, 6.500, 00:00:06.500
+246, 8.200, 00:00:08.200
+319, 10.633, 00:00:10.633

@@ -1,0 +1,12 @@
+# Hit Frame Labeling Results
+# Video File: backhand-block6-3.mp4
+# Video FPS: 30.00
+# Total Frames: 84
+# Labeling Time: 2026-04-06 18:55:28
+# Total Markers: 4
+# F key step: 3 frames
+# Format: Frame, Time(sec), Timecode
+7, 0.233, 00:00:00.233
+31, 1.033, 00:00:01.033
+55, 1.833, 00:00:01.833
+79, 2.633, 00:00:02.633

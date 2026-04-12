@@ -1,0 +1,13 @@
+# Hit Frame Labeling Results
+# Video File: 手低于球，用寸劲！丰哥教你反手挑打，乒乓球干货教学2.mp4
+# Video FPS: 29.00
+# Total Frames: 841
+# Labeling Time: 2026-04-06 19:27:12
+# Total Markers: 5
+# F key step: 3 frames
+# Format: Frame, Time(sec), Timecode
+41, 1.414, 00:00:01.414
+638, 22.000, 00:00:22.000
+695, 23.966, 00:00:23.966
+748, 25.793, 00:00:25.793
+808, 27.862, 00:00:27.862
