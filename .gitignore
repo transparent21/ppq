@@ -6,8 +6,10 @@ data/
 .vscode/
 
 *.png
-
+*.mov
 *.mp4
+
+
 
 */__pycache__/
 

@@ -55,6 +55,8 @@ python scripts/build_dataset/build_validation_dataset_20260306.py --include_hand
 - `--dry_run`: 只生成计划，不落盘修改
 - `--skip_extract`: 跳过分段抽帧
 - `--skip_skeleton`: 跳过骨架生成
+- `--pre_frames`: 每次击球前取多少帧（默认 5）
+- `--post_frames`: 每次击球后取多少帧（默认 4）
 - `--overwrite_skeleton`: 覆盖已存在骨架文件
 - `--strategy`: 人体选择策略（`largest_first`/`center_first`/`fixed_index`/`point_first`）
 - `--fixed_index`: 当策略为 `fixed_index` 时使用
@@ -70,7 +72,39 @@ python scripts/build_dataset/build_validation_dataset_20260306.py --include_hand
 - `ppq_tcn_dataset/annotations/validation_20260306_plan.json`
 - 若 `strategy=point_first`，还会写 `validation_20260306_points_used.json`
 
-### 3) package_validation_dataset.py
+### 3) run_datatemp_pipeline.py（新增一体化入口）
+
+用途: 面向 Datatemp 新批数据的一体化流程，串联:
+
+1. 从 `Datatemp/<label>/` 注入视频到标准目录并续 `video_id`
+2. 复制对应 `*_hits.txt` 到 `raw_data/hit_docs`（缺失则跳过并报告）
+3. 按击球点抽帧分段（默认前 5 后 4，共 10 帧）
+4. 骨架提取（支持 `point_first`，可逐视频交互选点）
+5. 刷新全量 `dataset.json` 和 `dataset_summary.json`
+
+常用命令（推荐使用你指定解释器）:
+
+```bash
+D:\opt\module\software\anaconda\envs\openmmlab\python.exe scripts/build_dataset/run_datatemp_pipeline.py --datatemp_root Datatemp --strategy point_first --interactive_point --pre_frames 5 --post_frames 4 --include_hands --include_missing
+```
+
+常用参数:
+
+- `--dry_run`: 仅生成导入计划，不改动文件
+- `--skip_extract` / `--skip_skeleton` / `--skip_dataset`: 分阶段跳过
+- `--pre_frames` / `--post_frames`: 抽帧窗口控制
+- `--strategy`: 人体选择策略（默认 `point_first`）
+- `--interactive_point`: 每个新视频首段首帧手动点击一次点位
+- `--point` / `--point_map`: 非交互点位输入
+- `--overwrite_skeleton`: 覆盖已有骨架
+- `--plan_name`: 导入计划输出名（默认 `datatemp_pipeline_plan.json`）
+
+说明:
+
+- 当 Datatemp 里存在无 hits 的视频时，脚本会导入视频并更新映射，但该视频会在抽帧阶段被跳过并在计划中记录。
+- `point_first` 的点位将保存为 `ppq_tcn_dataset/annotations/datatemp_points_used.json`（若本次有点位）。
+
+### 4) package_validation_dataset.py
 
 用途: 将验证集相关文件打包为单独 zip，包含:
 
@@ -97,6 +131,12 @@ python scripts/build_dataset/package_validation_dataset.py --include-plan
 
 ```bash
 python scripts/build_dataset/build_validation_dataset_20260306.py --include_hands
+```
+
+如果你是处理 Datatemp 新批次数据，优先使用一体化入口:
+
+```bash
+D:\opt\module\software\anaconda\envs\openmmlab\python.exe scripts/build_dataset/run_datatemp_pipeline.py --datatemp_root Datatemp --strategy point_first --interactive_point --include_hands --include_missing
 ```
 
 2. 再刷新全量训练索引:

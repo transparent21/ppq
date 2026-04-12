@@ -159,7 +159,7 @@ def prepare_assets(source_dir: Path, dry_run: bool = False) -> Tuple[List[str], 
     return created_ids, assignment_rows
 
 
-def extract_segments_for_video_ids(video_ids: List[str]) -> None:
+def extract_segments_for_video_ids(video_ids: List[str], pre_frames: int = 5, post_frames: int = 4) -> None:
     video_dict = ehf.find_video_files()
     for video_id in video_ids:
         doc_path = HIT_DOCS_DIR / f"{video_id}_hits.txt"
@@ -176,7 +176,14 @@ def extract_segments_for_video_ids(video_ids: List[str]) -> None:
             continue
 
         output_dir = SEGMENTS_DIR / video_id
-        ehf.process_video(video_dict[video_id], hit_frames, str(output_dir), video_id=video_id)
+        ehf.process_video(
+            video_dict[video_id],
+            hit_frames,
+            str(output_dir),
+            video_id=video_id,
+            pre_frames=pre_frames,
+            post_frames=post_frames,
+        )
 
 
 def normalize_hit_docs_from_plan(assignments: List[Dict]) -> None:
@@ -383,6 +390,18 @@ def main() -> None:
         help="Validation dataset json under annotations/",
     )
     parser.add_argument(
+        "--pre_frames",
+        type=int,
+        default=5,
+        help="Frames before each hit frame when extracting segment windows (default: 5)",
+    )
+    parser.add_argument(
+        "--post_frames",
+        type=int,
+        default=4,
+        help="Frames after each hit frame when extracting segment windows (default: 4)",
+    )
+    parser.add_argument(
         "--output_summary",
         type=str,
         default="dataset_val_20260306_summary.json",
@@ -434,7 +453,11 @@ def main() -> None:
 
     if not args.skip_extract:
         print("[STEP] Extracting hit frame segments...")
-        extract_segments_for_video_ids(video_ids)
+        extract_segments_for_video_ids(
+            video_ids,
+            pre_frames=args.pre_frames,
+            post_frames=args.post_frames,
+        )
 
     if not args.skip_skeleton:
         print("[STEP] Generating skeleton sequences...")

@@ -8,6 +8,16 @@
 - [package](package/README.md): 打包数据集与可视化检查包（zip）
 - [train](train/README.md): 训练与评估骨架动作分类模型
 
+## Datatemp 一体化入口（新增）
+
+当你有一批新样本放在 `Datatemp/` 下时，建议直接使用:
+
+```bash
+D:\opt\module\software\anaconda\envs\openmmlab\python.exe scripts/build_dataset/run_datatemp_pipeline.py --datatemp_root Datatemp --strategy point_first --interactive_point --pre_frames 5 --post_frames 4 --include_hands --include_missing
+```
+
+该命令会自动完成: 续编号导入、hits 同步、按 hit 抽帧、点位驱动骨架提取、全量 dataset 索引刷新。
+
 ## 推荐执行顺序（在项目根目录）
 
 1. 构建/更新标注: 进入 `build_dataset` 流程

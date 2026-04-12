@@ -1,0 +1,194 @@
+#!/usr/bin/env python
+# coding: utf-8
+
+# # 导入工具包
+
+# opencv-python
+import cv2
+# mediapipe人工智能工具包
+import mediapipe as mp
+# 时间库
+import time
+
+# # 导入模型
+
+# 导入手部solution
+mp_hands = mp.solutions.hands
+# 导入手部模型
+hands = mp_hands.Hands(static_image_mode=False,  # 是静态图片还是连续视频帧
+                       max_num_hands=3,  # 最多检测几只手
+                       min_detection_confidence=0.7,  # 置信度阈值
+                       min_tracking_confidence=0.5)  # 追踪阈值
+
+# 导入躯干solution
+mp_pose = mp.solutions.pose
+# 导入躯干模型
+pose = mp_pose.Pose(static_image_mode=False,  # 是静态图片还是连续视频帧
+                    model_complexity=1,  # 模型复杂度，0-2，越高越精确也越慢
+                    min_detection_confidence=0.7,  # 置信度阈值
+                    min_tracking_confidence=0.5)  # 追踪阈值
+
+# 导入绘图函数
+mpDraw = mp.solutions.drawing_utils
+
+
+# # 处理单帧的函数
+
+def process_frame(img):
+    # 记录该帧开始处理的时间
+    start_time = time.time()
+
+    # 获取图像宽高
+    h, w = img.shape[0], img.shape[1]
+
+    # 水平镜像翻转图像，使图中左右手与真实左右手对应
+    # 参数 1：水平翻转，0：竖直翻转，-1：水平和竖直都翻转
+    img = cv2.flip(img, 1)
+    # BGR转RGB
+    img_RGB = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+
+    # 将RGB图像输入手部模型，获取手部预测结果
+    hand_results = hands.process(img_RGB)
+    # 将RGB图像输入躯干模型，获取躯干预测结果
+    pose_results = pose.process(img_RGB)
+
+    handness_str = ''
+    index_finger_tip_str = ''
+    body_part_str = ''
+
+    # 如果有检测到躯干
+    if pose_results.pose_landmarks:
+        # 可视化躯干关键点及骨架连线
+        mpDraw.draw_landmarks(img, pose_results.pose_landmarks, mp_pose.POSE_CONNECTIONS)
+
+        # 获取躯干关键点
+        pose_landmarks = pose_results.pose_landmarks.landmark
+
+        # 获取肩膀、手腕等关键点信息
+        left_shoulder = pose_landmarks[mp_pose.PoseLandmark.LEFT_SHOULDER.value]
+        right_shoulder = pose_landmarks[mp_pose.PoseLandmark.RIGHT_SHOULDER.value]
+        left_wrist = pose_landmarks[mp_pose.PoseLandmark.LEFT_WRIST.value]
+        right_wrist = pose_landmarks[mp_pose.PoseLandmark.RIGHT_WRIST.value]
+
+        # 计算肩膀宽度
+        shoulder_width = abs(left_shoulder.x - right_shoulder.x) * w
+        body_part_str += f'Shoulder Width:{shoulder_width:.1f}px '
+
+        # 用不同颜色标记重要躯干关键点
+        for i, landmark in enumerate(pose_landmarks):
+            cx = int(landmark.x * w)
+            cy = int(landmark.y * h)
+
+            # 标记肩膀
+            if i in [mp_pose.PoseLandmark.LEFT_SHOULDER.value, mp_pose.PoseLandmark.RIGHT_SHOULDER.value]:
+                img = cv2.circle(img, (cx, cy), 8, (255, 0, 0), -1)  # 蓝色
+            # 标记手腕
+            elif i in [mp_pose.PoseLandmark.LEFT_WRIST.value, mp_pose.PoseLandmark.RIGHT_WRIST.value]:
+                img = cv2.circle(img, (cx, cy), 8, (0, 255, 0), -1)  # 绿色
+            # 标记髋部
+            elif i in [mp_pose.PoseLandmark.LEFT_HIP.value, mp_pose.PoseLandmark.RIGHT_HIP.value]:
+                img = cv2.circle(img, (cx, cy), 8, (0, 0, 255), -1)  # 红色
+            # 标记头部关键点
+            elif i in [mp_pose.PoseLandmark.NOSE.value, mp_pose.PoseLandmark.LEFT_EYE.value,
+                       mp_pose.PoseLandmark.RIGHT_EYE.value]:
+                img = cv2.circle(img, (cx, cy), 6, (255, 255, 0), -1)  # 青色
+
+    # 如果有检测到手
+    if hand_results.multi_hand_landmarks:
+        for hand_idx in range(len(hand_results.multi_hand_landmarks)):
+            # 获取该手的21个关键点坐标
+            hand_21 = hand_results.multi_hand_landmarks[hand_idx]
+
+            # 可视化手部关键点及骨架连线
+            mpDraw.draw_landmarks(img, hand_21, mp_hands.HAND_CONNECTIONS)
+
+            # 记录左右手信息
+            temp_handness = hand_results.multi_handedness[hand_idx].classification[0].label
+            handness_str += '{}:{} '.format(hand_idx, temp_handness)
+
+            # 获取手腕根部深度坐标
+            cz0 = hand_21.landmark[0].z
+
+            for i in range(21):  # 遍历该手的21个关键点
+                # 获取3D坐标
+                cx = int(hand_21.landmark[i].x * w)
+                cy = int(hand_21.landmark[i].y * h)
+                cz = hand_21.landmark[i].z
+                depth_z = cz0 - cz
+
+                # 用圆的半径反映深度大小
+                radius = max(int(6 * (1 + depth_z * 5)), 0)
+
+                if i == 0:  # 手腕
+                    img = cv2.circle(img, (cx, cy), radius, (0, 0, 255), -1)
+                if i == 8:  # 食指指尖
+                    img = cv2.circle(img, (cx, cy), radius, (193, 182, 255), -1)
+                    # 将相对于手腕的深度距离显示在画面中
+                    index_finger_tip_str += '{}:{:.2f} '.format(hand_idx, depth_z)
+                if i in [1, 5, 9, 13, 17]:  # 指根
+                    img = cv2.circle(img, (cx, cy), radius, (16, 144, 247), -1)
+                if i in [2, 6, 10, 14, 18]:  # 第一指节
+                    img = cv2.circle(img, (cx, cy), radius, (1, 240, 255), -1)
+                if i in [3, 7, 11, 15, 19]:  # 第二指节
+                    img = cv2.circle(img, (cx, cy), radius, (140, 47, 240), -1)
+                if i in [4, 12, 16, 20]:  # 指尖（除食指指尖）
+                    img = cv2.circle(img, (cx, cy), radius, (223, 155, 60), -1)
+
+    # 在图像上添加文字信息
+    scaler = 1
+    # 显示手部信息
+    if handness_str:
+        img = cv2.putText(img, 'Hands: ' + handness_str, (25 * scaler, 100 * scaler),
+                          cv2.FONT_HERSHEY_SIMPLEX, 1.25 * scaler, (255, 0, 255), 2 * scaler)
+    if index_finger_tip_str:
+        img = cv2.putText(img, 'Index Depth: ' + index_finger_tip_str, (25 * scaler, 150 * scaler),
+                          cv2.FONT_HERSHEY_SIMPLEX, 1.25 * scaler, (255, 0, 255), 2 * scaler)
+    # 显示躯干信息
+    if body_part_str:
+        img = cv2.putText(img, 'Body: ' + body_part_str, (25 * scaler, 200 * scaler),
+                          cv2.FONT_HERSHEY_SIMPLEX, 1.25 * scaler, (0, 255, 255), 2 * scaler)
+
+    # 记录该帧处理完毕的时间
+    end_time = time.time()
+    # 计算每秒处理图像帧数FPS
+    FPS = 1 / (end_time - start_time)
+
+    # 在图像上写FPS数值
+    img = cv2.putText(img, 'FPS: ' + str(int(FPS)), (25 * scaler, 50 * scaler),
+                      cv2.FONT_HERSHEY_SIMPLEX, 1.25 * scaler, (255, 0, 255), 2 * scaler)
+
+    return img
+
+
+# # 调用摄像头获取每帧（模板）
+# 导入opencv-python
+import cv2
+import time
+
+# 获取摄像头，传入0表示获取系统默认摄像头
+cap = cv2.VideoCapture(0)
+
+# 打开cap
+cap.open(0)
+
+# 无限循环，直到break被触发
+while cap.isOpened():
+    # 获取画面
+    success, frame = cap.read()
+    if not success:
+        break
+
+    ## !!!处理帧函数
+    frame = process_frame(frame)
+
+    # 展示处理后的三通道图像
+    cv2.imshow('Hand & Pose Detection', frame)
+
+    if cv2.waitKey(1) in [ord('q'), 27]:  # 按键盘上的q或esc退出（在英文输入法下）
+        break
+
+# 关闭摄像头
+cap.release()
+
+# 关闭图像窗口
+cv2.destroyAllWindows()
