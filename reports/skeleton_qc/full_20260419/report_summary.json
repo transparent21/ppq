@@ -1,0 +1,9 @@
+{
+  "generated_at": "2026-04-19T19:41:56",
+  "total_rows": 404,
+  "status_count": {
+    "pending": 404
+  },
+  "results_csv": "reports/skeleton_qc/full_20260419/results.csv",
+  "index_html": "reports/skeleton_qc/full_20260419/index.html"
+}

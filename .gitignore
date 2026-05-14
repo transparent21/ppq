@@ -8,9 +8,12 @@ data/
 *.png
 *.mov
 *.mp4
+*.jpg
 
 
 
 */__pycache__/
 
-*/DataTemp/
+DataTemp/
+
+Datatemp/

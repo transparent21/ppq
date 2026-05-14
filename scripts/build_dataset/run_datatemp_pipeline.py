@@ -7,7 +7,7 @@ import shutil
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -52,10 +52,82 @@ def read_text_fallback(path: Path) -> str:
         return f.read()
 
 
-def next_id(existing_ids: List[str]) -> int:
-    if not existing_ids:
-        return 1
-    return max(int(x) for x in existing_ids) + 1
+def _normalize_video_id(token: str) -> Optional[str]:
+    s = str(token).strip()
+    if not s or not s.isdigit():
+        return None
+    return s.zfill(3)
+
+
+def _collect_ids_from_videos_dir(videos_dir: Path) -> List[str]:
+    ids: List[str] = []
+    allowed = {".mp4", ".mov", ".avi", ".mkv", ".wmv", ".flv", ".m4v"}
+    if not videos_dir.exists():
+        return ids
+    for label_dir in videos_dir.iterdir():
+        if not label_dir.is_dir():
+            continue
+        for file_path in label_dir.iterdir():
+            if not file_path.is_file():
+                continue
+            if file_path.suffix.lower() not in allowed:
+                continue
+            vid = _normalize_video_id(file_path.stem)
+            if vid:
+                ids.append(vid)
+    return ids
+
+
+def _collect_ids_from_hit_docs(hit_docs_dir: Path) -> List[str]:
+    ids: List[str] = []
+    if not hit_docs_dir.exists():
+        return ids
+    for file_path in hit_docs_dir.iterdir():
+        if not file_path.is_file() or file_path.suffix.lower() != ".txt":
+            continue
+        stem = file_path.stem
+        if stem.endswith("_hits"):
+            stem = stem[:-5]
+        vid = _normalize_video_id(stem)
+        if vid:
+            ids.append(vid)
+    return ids
+
+
+def _collect_ids_from_segments(segments_dir: Path) -> List[str]:
+    ids: List[str] = []
+    if not segments_dir.exists():
+        return ids
+    for p in segments_dir.iterdir():
+        if not p.is_dir():
+            continue
+        vid = _normalize_video_id(p.name)
+        if vid:
+            ids.append(vid)
+    return ids
+
+
+def _collect_used_ids_from_fs() -> List[str]:
+    ids = set()
+    ids.update(_collect_ids_from_videos_dir(VIDEOS_DIR))
+    ids.update(_collect_ids_from_hit_docs(HIT_DOCS_DIR))
+    ids.update(_collect_ids_from_segments(SEGMENTS_DIR))
+    return sorted(ids)
+
+
+class IdAllocator:
+    def __init__(self, used_ids: Sequence[str]) -> None:
+        self.used = set(used_ids)
+        self.cursor = 1
+
+    def next_id(self) -> str:
+        while True:
+            cand = f"{self.cursor:03d}"
+            self.cursor += 1
+            if cand in self.used:
+                continue
+            self.used.add(cand)
+            return cand
 
 
 @dataclass
@@ -96,8 +168,15 @@ def ingest_datatemp_assets(
     label_map: Dict[str, int] = load_json(LABEL_MAP_PATH)
     segment_label_map: Dict[str, int] = load_json(SEGMENT_LABEL_MAP_PATH)
 
-    existing_ids = list(segment_label_map.keys())
-    cur_id = next_id(existing_ids)
+    map_ids = {str(k).zfill(3) for k in segment_label_map.keys()}
+    fs_ids = set(_collect_used_ids_from_fs())
+    conflict_ids = sorted(fs_ids - map_ids)
+    if conflict_ids:
+        print("[WARN] IDs present on disk but missing in segment_label_map.json:")
+        print("       ", ", ".join(conflict_ids))
+        print("[WARN] These IDs will be skipped for new assignments.")
+
+    allocator = IdAllocator(used_ids=sorted(map_ids | fs_ids))
 
     ingest_rows: List[IngestRow] = []
     missing_hits_videos: List[str] = []
@@ -112,8 +191,7 @@ def ingest_datatemp_assets(
 
         source_videos = _iter_videos_in_label_dir(label_dir)
         for source_video in source_videos:
-            vid = f"{cur_id:03d}"
-            cur_id += 1
+            vid = allocator.next_id()
 
             dst_video = VIDEOS_DIR / label_name / f"{vid}{source_video.suffix.lower()}"
             src_hits = _find_hits_for_video(source_video, datatemp_root)

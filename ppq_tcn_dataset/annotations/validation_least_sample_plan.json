@@ -1,6 +1,6 @@
 {
   "method": "least_sample_per_label",
-  "generated_at": "2026-04-06T06:51:49.781488+00:00",
+  "generated_at": "2026-04-12T12:35:16.805194+00:00",
   "project_root": "D:\\work\\ppq",
   "source_files": {
     "dataset_summary": "D:\\work\\ppq\\ppq_tcn_dataset\\annotations\\dataset_summary.json",
@@ -9,56 +9,132 @@
     "label_map": "D:\\work\\ppq\\ppq_tcn_dataset\\annotations\\label_map.json"
   },
   "video_ids": [
-    "022",
-    "020",
-    "019",
+    "034",
+    "053",
+    "062",
     "024",
     "025",
     "026",
-    "023"
+    "065"
   ],
   "per_class": {
     "0": {
       "label_name": "backhand-block",
-      "selected_video_id": "022",
-      "selected_sample_count": 9,
+      "selected_video_id": "034",
+      "selected_sample_count": 4,
       "candidate_video_ids": [
         "004",
         "021",
-        "022"
+        "022",
+        "027",
+        "028",
+        "029",
+        "030",
+        "031",
+        "032",
+        "033",
+        "034",
+        "035",
+        "036",
+        "037",
+        "038",
+        "039",
+        "040",
+        "041"
       ],
       "candidate_sample_counts": {
         "004": 145,
         "021": 14,
-        "022": 9
+        "022": 9,
+        "027": 28,
+        "028": 14,
+        "029": 12,
+        "030": 18,
+        "031": 10,
+        "032": 9,
+        "033": 5,
+        "034": 4,
+        "035": 25,
+        "036": 22,
+        "037": 41,
+        "038": 5,
+        "039": 4,
+        "040": 20,
+        "041": 12
       }
     },
     "1": {
       "label_name": "backhand-flick",
-      "selected_video_id": "020",
-      "selected_sample_count": 28,
+      "selected_video_id": "053",
+      "selected_sample_count": 3,
       "candidate_video_ids": [
         "003",
-        "020"
+        "020",
+        "042",
+        "043",
+        "044",
+        "045",
+        "046",
+        "047",
+        "048",
+        "049",
+        "050",
+        "051",
+        "052",
+        "053",
+        "054",
+        "055",
+        "056",
+        "057",
+        "058",
+        "059",
+        "060",
+        "061"
       ],
       "candidate_sample_counts": {
         "003": 102,
-        "020": 28
+        "020": 28,
+        "042": 8,
+        "043": 5,
+        "044": 40,
+        "045": 30,
+        "046": 16,
+        "047": 6,
+        "048": 15,
+        "049": 13,
+        "050": 13,
+        "051": 4,
+        "052": 17,
+        "053": 3,
+        "054": 5,
+        "055": 5,
+        "056": 9,
+        "057": 10,
+        "058": 13,
+        "059": 3,
+        "060": 5,
+        "061": 34
       }
     },
     "2": {
       "label_name": "backhand-topspin",
-      "selected_video_id": "019",
-      "selected_sample_count": 16,
+      "selected_video_id": "062",
+      "selected_sample_count": 9,
       "candidate_video_ids": [
         "001",
         "002",
-        "019"
+        "019",
+        "062",
+        "063",
+        "064"
       ],
       "candidate_sample_counts": {
         "001": 62,
         "002": 124,
-        "019": 16
+        "019": 16,
+        "062": 9,
+        "063": 22,
+        "064": 20
       }
     },
     "3": {
@@ -106,17 +182,19 @@
     },
     "6": {
       "label_name": "forehand-topspin",
-      "selected_video_id": "023",
-      "selected_sample_count": 30,
+      "selected_video_id": "065",
+      "selected_sample_count": 4,
       "candidate_video_ids": [
         "006",
         "007",
-        "023"
+        "023",
+        "065"
       ],
       "candidate_sample_counts": {
         "006": 46,
         "007": 31,
-        "023": 30
+        "023": 30,
+        "065": 4
       }
     }
   }

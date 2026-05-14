@@ -22,7 +22,8 @@ DATASET_ROOT = ROOT / "ppq_tcn_dataset"
 RAW_ROOT = DATASET_ROOT / "raw_data"
 ANNOTATIONS_DIR = DATASET_ROOT / "annotations"
 SEGMENTS_DIR = RAW_ROOT / "frames" / "segments"
-POINTS_JSON_DEFAULT = ANNOTATIONS_DIR / "datatemp_points_used.json"
+DATATEMP_POINTS_JSON = ANNOTATIONS_DIR / "datatemp_points_used.json"
+MISSING_POINTS_JSON = ANNOTATIONS_DIR / "missing_skeleton_points_used.json"
 
 
 def load_json(path: Path):
@@ -85,6 +86,8 @@ def _json_missing_or_broken(json_path: Path) -> Tuple[bool, str]:
     frames = payload.get("frames")
     if not isinstance(frames, list):
         return True, "invalid_frames"
+    if len(frames) == 0:
+        return True, "empty_frames"
 
     return False, "ok"
 
@@ -186,6 +189,14 @@ def resolve_points_for_videos(
     return resolved
 
 
+def _resolve_point_map_path(mode: str, override: Optional[str]) -> Path:
+    if override:
+        return Path(override)
+    if mode == "datatemp":
+        return DATATEMP_POINTS_JSON
+    return MISSING_POINTS_JSON
+
+
 def generate_missing_skeletons(
     target_segments: Dict[str, List[Path]],
     strategy: str,
@@ -248,7 +259,8 @@ def main() -> None:
     parser.add_argument("--strategy", type=str, default="point_first", choices=["largest_first", "center_first", "fixed_index", "point_first"])
     parser.add_argument("--fixed_index", type=int, default=None)
     parser.add_argument("--point", type=float, nargs=2, default=None)
-    parser.add_argument("--point_map", type=str, default=str(POINTS_JSON_DEFAULT))
+    parser.add_argument("--point_map_mode", type=str, default="datatemp", choices=["datatemp", "local"], help="Select point map source (datatemp_points_used.json or a local file for this script)")
+    parser.add_argument("--point_map", type=str, default="", help="Override point map path; default depends on --point_map_mode")
     parser.add_argument("--interactive_point", dest="interactive_point", action="store_true")
     parser.add_argument("--no_interactive_point", dest="interactive_point", action="store_false")
     parser.set_defaults(interactive_point=True)
@@ -301,12 +313,13 @@ def main() -> None:
     if args.dry_run:
         return
 
+    point_map_path = _resolve_point_map_path(args.point_map_mode, args.point_map or None)
     global_point = tuple(args.point) if args.point is not None else None
     points_by_video = resolve_points_for_videos(
         video_ids=sorted(targets.keys()),
         target_segments=targets,
         strategy=args.strategy,
-        point_map_path=Path(args.point_map),
+        point_map_path=point_map_path,
         global_point=global_point,
         interactive_point=args.interactive_point,
     )

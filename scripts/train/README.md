@@ -31,7 +31,7 @@ python scripts/train/train_skeleton_action_classifier.py --epochs 40 --batch_siz
 - `--seq_len`: 序列长度
 - `--conf_threshold`: 关键点置信度阈值
 - `--deduplicate`: 去重样本
-- `--model`: `tcn` / `stgcn` / `transformer`
+- `--model`: `tcn` / `stgcn` / `transformer` / `tskel_mamba`
 - `--model_kwargs`: 模型额外参数（JSON 字符串）
 - `--epochs` / `--batch_size` / `--lr` / `--weight_decay`: 训练超参数
 - `--use_weighted_sampler`: 使用加权采样
@@ -96,6 +96,28 @@ python scripts/train/train_skeleton_action_classifier.py --model stgcn --dedupli
 ```bash
 python scripts/train/train_skeleton_action_classifier.py --model transformer --deduplicate --output_dir runs/skeleton_action_transformer
 ```
+
+### 3.1) TSkel-Mamba（新增）
+
+```bash
+python scripts/train/train_skeleton_action_classifier.py --model tskel_mamba --model_kwargs '{"d_model":256,"num_layers":6,"expand":2,"kernel_size":5,"dropout":0.2}' --deduplicate --output_dir runs/skeleton_action_tskel_mamba
+```
+
+说明：
+- 该模型保持与现有数据输入一致（`[B,T,J,C]` + mask），便于与 TCN/ST-GCN 做同口径对比。
+- 推荐先在 `stratified` 与 `group_random` 两种策略下跑对照，再扩展到 `fixed_videos` 和 `group_kfold`。
+
+### 3.2) 多策略一键运行（TSkel-Mamba）
+
+```bash
+python scripts/train/run_tskel_mamba_multistrategy.py --amp --deduplicate --strategies group_random stratified fixed_videos
+```
+
+可选参数：
+- `--strategies`: 支持 `fixed_videos` / `random` / `stratified` / `group_random` / `group_kfold`
+- `--val_plan`: 固定划分文件（仅 `fixed_videos` 生效）
+- `--model_kwargs`: TSkel-Mamba 参数 JSON
+- `--dry_run`: 只生成 manifest 不执行训练
 
 ### 4) 仅评估
 

@@ -1,0 +1,1158 @@
+{
+  "generated_at": "2026-04-19T19:55:56",
+  "per_video": 5,
+  "total_samples": 404,
+  "videos": [
+    {
+      "video_id": "001",
+      "total_segments": 62,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        16,
+        31,
+        47,
+        62
+      ]
+    },
+    {
+      "video_id": "002",
+      "total_segments": 124,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        32,
+        63,
+        93,
+        124
+      ]
+    },
+    {
+      "video_id": "003",
+      "total_segments": 102,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        26,
+        51,
+        77,
+        102
+      ]
+    },
+    {
+      "video_id": "004",
+      "total_segments": 145,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        37,
+        73,
+        109,
+        145
+      ]
+    },
+    {
+      "video_id": "006",
+      "total_segments": 46,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        12,
+        23,
+        35,
+        46
+      ]
+    },
+    {
+      "video_id": "007",
+      "total_segments": 31,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        9,
+        16,
+        23,
+        31
+      ]
+    },
+    {
+      "video_id": "012",
+      "total_segments": 200,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        51,
+        101,
+        150,
+        200
+      ]
+    },
+    {
+      "video_id": "013",
+      "total_segments": 175,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        45,
+        88,
+        131,
+        175
+      ]
+    },
+    {
+      "video_id": "014",
+      "total_segments": 50,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        13,
+        25,
+        38,
+        50
+      ]
+    },
+    {
+      "video_id": "015",
+      "total_segments": 22,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        6,
+        11,
+        17,
+        22
+      ]
+    },
+    {
+      "video_id": "017",
+      "total_segments": 77,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        20,
+        39,
+        58,
+        77
+      ]
+    },
+    {
+      "video_id": "019",
+      "total_segments": 16,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        5,
+        9,
+        12,
+        16
+      ]
+    },
+    {
+      "video_id": "020",
+      "total_segments": 28,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        8,
+        15,
+        21,
+        28
+      ]
+    },
+    {
+      "video_id": "021",
+      "total_segments": 14,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        4,
+        7,
+        11,
+        14
+      ]
+    },
+    {
+      "video_id": "022",
+      "total_segments": 9,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        3,
+        5,
+        7,
+        9
+      ]
+    },
+    {
+      "video_id": "023",
+      "total_segments": 30,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        8,
+        15,
+        23,
+        30
+      ]
+    },
+    {
+      "video_id": "024",
+      "total_segments": 45,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        12,
+        23,
+        34,
+        45
+      ]
+    },
+    {
+      "video_id": "025",
+      "total_segments": 15,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        5,
+        8,
+        11,
+        15
+      ]
+    },
+    {
+      "video_id": "026",
+      "total_segments": 37,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        10,
+        19,
+        28,
+        37
+      ]
+    },
+    {
+      "video_id": "027",
+      "total_segments": 28,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        8,
+        15,
+        21,
+        28
+      ]
+    },
+    {
+      "video_id": "028",
+      "total_segments": 14,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        4,
+        7,
+        11,
+        14
+      ]
+    },
+    {
+      "video_id": "029",
+      "total_segments": 12,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        4,
+        7,
+        9,
+        12
+      ]
+    },
+    {
+      "video_id": "030",
+      "total_segments": 18,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        5,
+        9,
+        14,
+        18
+      ]
+    },
+    {
+      "video_id": "031",
+      "total_segments": 10,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        3,
+        5,
+        8,
+        10
+      ]
+    },
+    {
+      "video_id": "032",
+      "total_segments": 9,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        3,
+        5,
+        7,
+        9
+      ]
+    },
+    {
+      "video_id": "033",
+      "total_segments": 5,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "video_id": "034",
+      "total_segments": 4,
+      "requested_per_video": 5,
+      "picked": 4,
+      "insufficient_segments": true,
+      "picked_source_indices_1based": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "video_id": "035",
+      "total_segments": 25,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        7,
+        13,
+        19,
+        25
+      ]
+    },
+    {
+      "video_id": "036",
+      "total_segments": 22,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        6,
+        11,
+        17,
+        22
+      ]
+    },
+    {
+      "video_id": "037",
+      "total_segments": 41,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        11,
+        21,
+        31,
+        41
+      ]
+    },
+    {
+      "video_id": "038",
+      "total_segments": 5,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "video_id": "039",
+      "total_segments": 4,
+      "requested_per_video": 5,
+      "picked": 4,
+      "insufficient_segments": true,
+      "picked_source_indices_1based": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "video_id": "040",
+      "total_segments": 20,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        6,
+        11,
+        15,
+        20
+      ]
+    },
+    {
+      "video_id": "041",
+      "total_segments": 12,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        4,
+        7,
+        9,
+        12
+      ]
+    },
+    {
+      "video_id": "042",
+      "total_segments": 8,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        3,
+        5,
+        6,
+        8
+      ]
+    },
+    {
+      "video_id": "043",
+      "total_segments": 5,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "video_id": "044",
+      "total_segments": 40,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        11,
+        21,
+        30,
+        40
+      ]
+    },
+    {
+      "video_id": "045",
+      "total_segments": 30,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        8,
+        15,
+        23,
+        30
+      ]
+    },
+    {
+      "video_id": "046",
+      "total_segments": 16,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        5,
+        9,
+        12,
+        16
+      ]
+    },
+    {
+      "video_id": "047",
+      "total_segments": 6,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ]
+    },
+    {
+      "video_id": "048",
+      "total_segments": 15,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        5,
+        8,
+        11,
+        15
+      ]
+    },
+    {
+      "video_id": "049",
+      "total_segments": 13,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        4,
+        7,
+        10,
+        13
+      ]
+    },
+    {
+      "video_id": "050",
+      "total_segments": 13,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        4,
+        7,
+        10,
+        13
+      ]
+    },
+    {
+      "video_id": "051",
+      "total_segments": 4,
+      "requested_per_video": 5,
+      "picked": 4,
+      "insufficient_segments": true,
+      "picked_source_indices_1based": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "video_id": "052",
+      "total_segments": 17,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        5,
+        9,
+        13,
+        17
+      ]
+    },
+    {
+      "video_id": "053",
+      "total_segments": 3,
+      "requested_per_video": 5,
+      "picked": 3,
+      "insufficient_segments": true,
+      "picked_source_indices_1based": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "video_id": "054",
+      "total_segments": 5,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "video_id": "055",
+      "total_segments": 5,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "video_id": "056",
+      "total_segments": 9,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        3,
+        5,
+        7,
+        9
+      ]
+    },
+    {
+      "video_id": "057",
+      "total_segments": 10,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        3,
+        5,
+        8,
+        10
+      ]
+    },
+    {
+      "video_id": "058",
+      "total_segments": 13,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        4,
+        7,
+        10,
+        13
+      ]
+    },
+    {
+      "video_id": "059",
+      "total_segments": 3,
+      "requested_per_video": 5,
+      "picked": 3,
+      "insufficient_segments": true,
+      "picked_source_indices_1based": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "video_id": "060",
+      "total_segments": 5,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "video_id": "061",
+      "total_segments": 34,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        9,
+        17,
+        26,
+        34
+      ]
+    },
+    {
+      "video_id": "062",
+      "total_segments": 9,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        3,
+        5,
+        7,
+        9
+      ]
+    },
+    {
+      "video_id": "063",
+      "total_segments": 22,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        6,
+        11,
+        17,
+        22
+      ]
+    },
+    {
+      "video_id": "064",
+      "total_segments": 20,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        6,
+        11,
+        15,
+        20
+      ]
+    },
+    {
+      "video_id": "065",
+      "total_segments": 4,
+      "requested_per_video": 5,
+      "picked": 4,
+      "insufficient_segments": true,
+      "picked_source_indices_1based": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "video_id": "090",
+      "total_segments": 13,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        4,
+        7,
+        10,
+        13
+      ]
+    },
+    {
+      "video_id": "091",
+      "total_segments": 30,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        8,
+        15,
+        23,
+        30
+      ]
+    },
+    {
+      "video_id": "093",
+      "total_segments": 106,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        27,
+        53,
+        80,
+        106
+      ]
+    },
+    {
+      "video_id": "094",
+      "total_segments": 12,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        4,
+        7,
+        9,
+        12
+      ]
+    },
+    {
+      "video_id": "095",
+      "total_segments": 156,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        40,
+        79,
+        117,
+        156
+      ]
+    },
+    {
+      "video_id": "096",
+      "total_segments": 40,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        11,
+        21,
+        30,
+        40
+      ]
+    },
+    {
+      "video_id": "097",
+      "total_segments": 72,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        19,
+        37,
+        54,
+        72
+      ]
+    },
+    {
+      "video_id": "098",
+      "total_segments": 29,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        8,
+        15,
+        22,
+        29
+      ]
+    },
+    {
+      "video_id": "099",
+      "total_segments": 21,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        6,
+        11,
+        16,
+        21
+      ]
+    },
+    {
+      "video_id": "100",
+      "total_segments": 66,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        17,
+        33,
+        50,
+        66
+      ]
+    },
+    {
+      "video_id": "101",
+      "total_segments": 55,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        15,
+        28,
+        41,
+        55
+      ]
+    },
+    {
+      "video_id": "102",
+      "total_segments": 46,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        12,
+        23,
+        35,
+        46
+      ]
+    },
+    {
+      "video_id": "103",
+      "total_segments": 40,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        11,
+        21,
+        30,
+        40
+      ]
+    },
+    {
+      "video_id": "104",
+      "total_segments": 58,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        15,
+        29,
+        44,
+        58
+      ]
+    },
+    {
+      "video_id": "105",
+      "total_segments": 3,
+      "requested_per_video": 5,
+      "picked": 3,
+      "insufficient_segments": true,
+      "picked_source_indices_1based": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "video_id": "106",
+      "total_segments": 9,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        3,
+        5,
+        7,
+        9
+      ]
+    },
+    {
+      "video_id": "107",
+      "total_segments": 43,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        11,
+        22,
+        33,
+        43
+      ]
+    },
+    {
+      "video_id": "108",
+      "total_segments": 4,
+      "requested_per_video": 5,
+      "picked": 4,
+      "insufficient_segments": true,
+      "picked_source_indices_1based": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "video_id": "109",
+      "total_segments": 11,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        3,
+        6,
+        9,
+        11
+      ]
+    },
+    {
+      "video_id": "110",
+      "total_segments": 7,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        3,
+        4,
+        5,
+        7
+      ]
+    },
+    {
+      "video_id": "111",
+      "total_segments": 20,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        6,
+        11,
+        15,
+        20
+      ]
+    },
+    {
+      "video_id": "112",
+      "total_segments": 10,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        3,
+        5,
+        8,
+        10
+      ]
+    },
+    {
+      "video_id": "113",
+      "total_segments": 20,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        6,
+        11,
+        15,
+        20
+      ]
+    },
+    {
+      "video_id": "114",
+      "total_segments": 31,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        9,
+        16,
+        23,
+        31
+      ]
+    },
+    {
+      "video_id": "115",
+      "total_segments": 21,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        6,
+        11,
+        16,
+        21
+      ]
+    }
+  ]
+}

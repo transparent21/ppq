@@ -198,8 +198,15 @@ class SkeletonActionDataset(Dataset):
     def __getitem__(self, index: int) -> Dict:
         row = self.samples[index]
         skeleton_path = _resolve_path(self.project_root, row["skeleton_path"])
-
-        seq, valid_t = _parse_body_sequence(skeleton_path, conf_th=self.conf_threshold)
+        try:
+            seq, valid_t = _parse_body_sequence(skeleton_path, conf_th=self.conf_threshold)
+        except FileNotFoundError:
+            # Keep training robust when a tiny number of broken annotations exist.
+            seq = np.zeros((0, BODY_JOINTS, 3), dtype=np.float32)
+            valid_t = np.zeros((0,), dtype=np.float32)
+        except json.JSONDecodeError:
+            seq = np.zeros((0, BODY_JOINTS, 3), dtype=np.float32)
+            valid_t = np.zeros((0,), dtype=np.float32)
         t = seq.shape[0]
         start, end = _temporal_slice_indices(
             length=t,

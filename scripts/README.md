@@ -7,6 +7,21 @@
 - [build_dataset](build_dataset/README.md): 构建训练/验证数据标注、从击球标注抽帧分段、生成骨架序列
 - [package](package/README.md): 打包数据集与可视化检查包（zip）
 - [train](train/README.md): 训练与评估骨架动作分类模型
+- [quality_check](quality_check/README.md): 骨架抽样质检（叠加回真实帧、HTML总览、可续检）
+
+## 骨架质检入口（新增）
+
+在项目根目录执行：
+
+```bash
+D:\opt\module\software\anaconda\python.exe scripts/quality_check/run_qc_pipeline.py --all_videos --per_video 5 --frame_policy middle --resume
+```
+
+只检查指定视频：
+
+```bash
+D:\opt\module\software\anaconda\python.exe scripts/quality_check/run_qc_pipeline.py --video_ids 001,002,010 --per_video 5 --frame_policy middle --resume
+```
 
 ## Datatemp 一体化入口（新增）
 

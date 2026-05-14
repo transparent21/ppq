@@ -1,0 +1,91 @@
+{
+  "generated_at": "2026-04-19T10:54:40",
+  "per_video": 5,
+  "selected_video_ids": [
+    "001"
+  ],
+  "total_samples": 5,
+  "samples": [
+    {
+      "sample_key": "001::001_0001",
+      "video_id": "001",
+      "segment_id": "001_0001",
+      "skeleton_path": "ppq_tcn_dataset/raw_data/frames/segments/001/001_0001/skeleton_sequence.json",
+      "label": 2,
+      "label_name": "backhand-topspin",
+      "sample_rank": 1,
+      "source_index": 1,
+      "source_total": 62,
+      "sample_reason": "uniform_5_bins",
+      "status": "todo"
+    },
+    {
+      "sample_key": "001::001_0016",
+      "video_id": "001",
+      "segment_id": "001_0016",
+      "skeleton_path": "ppq_tcn_dataset/raw_data/frames/segments/001/001_0016/skeleton_sequence.json",
+      "label": 2,
+      "label_name": "backhand-topspin",
+      "sample_rank": 2,
+      "source_index": 16,
+      "source_total": 62,
+      "sample_reason": "uniform_5_bins",
+      "status": "todo"
+    },
+    {
+      "sample_key": "001::001_0031",
+      "video_id": "001",
+      "segment_id": "001_0031",
+      "skeleton_path": "ppq_tcn_dataset/raw_data/frames/segments/001/001_0031/skeleton_sequence.json",
+      "label": 2,
+      "label_name": "backhand-topspin",
+      "sample_rank": 3,
+      "source_index": 31,
+      "source_total": 62,
+      "sample_reason": "uniform_5_bins",
+      "status": "todo"
+    },
+    {
+      "sample_key": "001::001_0047",
+      "video_id": "001",
+      "segment_id": "001_0047",
+      "skeleton_path": "ppq_tcn_dataset/raw_data/frames/segments/001/001_0047/skeleton_sequence.json",
+      "label": 2,
+      "label_name": "backhand-topspin",
+      "sample_rank": 4,
+      "source_index": 47,
+      "source_total": 62,
+      "sample_reason": "uniform_5_bins",
+      "status": "todo"
+    },
+    {
+      "sample_key": "001::001_0062",
+      "video_id": "001",
+      "segment_id": "001_0062",
+      "skeleton_path": "ppq_tcn_dataset/raw_data/frames/segments/001/001_0062/skeleton_sequence.json",
+      "label": 2,
+      "label_name": "backhand-topspin",
+      "sample_rank": 5,
+      "source_index": 62,
+      "source_total": 62,
+      "sample_reason": "uniform_5_bins",
+      "status": "todo"
+    }
+  ],
+  "video_summary": [
+    {
+      "video_id": "001",
+      "total_segments": 62,
+      "requested_per_video": 5,
+      "picked": 5,
+      "insufficient_segments": false,
+      "picked_source_indices_1based": [
+        1,
+        16,
+        31,
+        47,
+        62
+      ]
+    }
+  ]
+}

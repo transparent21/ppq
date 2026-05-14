@@ -1,0 +1,6 @@
+{
+  "tcn": "Dilated residual temporal convolution baseline",
+  "stgcn": "Spatial-temporal graph convolution network",
+  "transformer": "Skeleton Transformer encoder",
+  "tskel_mamba": "TSkel-Mamba style temporal state-space sequence model"
+}

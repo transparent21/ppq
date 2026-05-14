@@ -1,0 +1,91 @@
+{
+  "datatemp_root": "D:\\work\\ppq\\Datatemp",
+  "created_video_ids": [
+    "063",
+    "066",
+    "067",
+    "068",
+    "069",
+    "070",
+    "071",
+    "072"
+  ],
+  "missing_hits_video_ids": [],
+  "ingest_rows": [
+    {
+      "video_id": "063",
+      "label_name": "backhand-topspin",
+      "source_video": "D:\\work\\ppq\\Datatemp\\backhand-topspin\\backhand-topspin1.mp4",
+      "target_video": "D:\\work\\ppq\\ppq_tcn_dataset\\raw_data\\videos\\backhand-topspin\\063.mp4",
+      "source_hits": "D:\\work\\ppq\\Datatemp\\backhand-topspin\\backhand-topspin1_hits.txt",
+      "target_hits": "D:\\work\\ppq\\ppq_tcn_dataset\\raw_data\\hit_docs\\063_hits.txt",
+      "has_hits": true
+    },
+    {
+      "video_id": "066",
+      "label_name": "backhand-topspin",
+      "source_video": "D:\\work\\ppq\\Datatemp\\backhand-topspin\\backhand-topspin2.mp4",
+      "target_video": "D:\\work\\ppq\\ppq_tcn_dataset\\raw_data\\videos\\backhand-topspin\\066.mp4",
+      "source_hits": "D:\\work\\ppq\\Datatemp\\backhand-topspin\\backhand-topspin2_hits.txt",
+      "target_hits": "D:\\work\\ppq\\ppq_tcn_dataset\\raw_data\\hit_docs\\066_hits.txt",
+      "has_hits": true
+    },
+    {
+      "video_id": "067",
+      "label_name": "backhand-topspin",
+      "source_video": "D:\\work\\ppq\\Datatemp\\backhand-topspin\\backhand-topspin3.mp4",
+      "target_video": "D:\\work\\ppq\\ppq_tcn_dataset\\raw_data\\videos\\backhand-topspin\\067.mp4",
+      "source_hits": "D:\\work\\ppq\\Datatemp\\backhand-topspin\\backhand-topspin3_hits.txt",
+      "target_hits": "D:\\work\\ppq\\ppq_tcn_dataset\\raw_data\\hit_docs\\067_hits.txt",
+      "has_hits": true
+    },
+    {
+      "video_id": "068",
+      "label_name": "backhand-topspin",
+      "source_video": "D:\\work\\ppq\\Datatemp\\backhand-topspin\\backhand-topspin4.mp4",
+      "target_video": "D:\\work\\ppq\\ppq_tcn_dataset\\raw_data\\videos\\backhand-topspin\\068.mp4",
+      "source_hits": "D:\\work\\ppq\\Datatemp\\backhand-topspin\\backhand-topspin4_hits.txt",
+      "target_hits": "D:\\work\\ppq\\ppq_tcn_dataset\\raw_data\\hit_docs\\068_hits.txt",
+      "has_hits": true
+    },
+    {
+      "video_id": "069",
+      "label_name": "backhand-topspin",
+      "source_video": "D:\\work\\ppq\\Datatemp\\backhand-topspin\\backhand-topspin6.mp4",
+      "target_video": "D:\\work\\ppq\\ppq_tcn_dataset\\raw_data\\videos\\backhand-topspin\\069.mp4",
+      "source_hits": "D:\\work\\ppq\\Datatemp\\backhand-topspin\\backhand-topspin6_hits.txt",
+      "target_hits": "D:\\work\\ppq\\ppq_tcn_dataset\\raw_data\\hit_docs\\069_hits.txt",
+      "has_hits": true
+    },
+    {
+      "video_id": "070",
+      "label_name": "backhand-topspin",
+      "source_video": "D:\\work\\ppq\\Datatemp\\backhand-topspin\\backhand-topspin7.mp4",
+      "target_video": "D:\\work\\ppq\\ppq_tcn_dataset\\raw_data\\videos\\backhand-topspin\\070.mp4",
+      "source_hits": "D:\\work\\ppq\\Datatemp\\backhand-topspin\\backhand-topspin7_hits.txt",
+      "target_hits": "D:\\work\\ppq\\ppq_tcn_dataset\\raw_data\\hit_docs\\070_hits.txt",
+      "has_hits": true
+    },
+    {
+      "video_id": "071",
+      "label_name": "backhand-topspin",
+      "source_video": "D:\\work\\ppq\\Datatemp\\backhand-topspin\\backhand-topspin8.mp4",
+      "target_video": "D:\\work\\ppq\\ppq_tcn_dataset\\raw_data\\videos\\backhand-topspin\\071.mp4",
+      "source_hits": "D:\\work\\ppq\\Datatemp\\backhand-topspin\\backhand-topspin8_hits.txt",
+      "target_hits": "D:\\work\\ppq\\ppq_tcn_dataset\\raw_data\\hit_docs\\071_hits.txt",
+      "has_hits": true
+    },
+    {
+      "video_id": "072",
+      "label_name": "backhand-topspin",
+      "source_video": "D:\\work\\ppq\\Datatemp\\backhand-topspin\\backhand-topspin9.mp4",
+      "target_video": "D:\\work\\ppq\\ppq_tcn_dataset\\raw_data\\videos\\backhand-topspin\\072.mp4",
+      "source_hits": "D:\\work\\ppq\\Datatemp\\backhand-topspin\\backhand-topspin9_hits.txt",
+      "target_hits": "D:\\work\\ppq\\ppq_tcn_dataset\\raw_data\\hit_docs\\072_hits.txt",
+      "has_hits": true
+    }
+  ],
+  "pre_frames": 5,
+  "post_frames": 4,
+  "strategy": "point_first"
+}

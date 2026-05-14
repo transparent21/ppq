@@ -1,0 +1,8 @@
+# Hit Frame Labeling Results
+# Video File: backhand-block9.mp4
+# Video FPS: 29.97
+# Total Frames: 7235
+# Labeling Time: 2026-04-12 17:14:35
+# Total Markers: 0
+# F key step: 3 frames
+# Format: Frame, Time(sec), Timecode
