@@ -1,0 +1,16 @@
+# Hit Frame Labeling Results
+# Video File: forehand-topspin03-2.mp4
+# Video FPS: 30.00
+# Total Frames: 2149
+# Labeling Time: 2026-05-10 17:57:39
+# Total Markers: 8
+# F key step: 3 frames
+# Format: Frame, Time(sec), Timecode
+10, 0.333, 00:00:00.333
+51, 1.700, 00:00:01.700
+979, 32.633, 00:00:32.633
+1022, 34.067, 00:00:34.067
+1060, 35.333, 00:00:35.333
+1098, 36.600, 00:00:36.600
+1135, 37.833, 00:00:37.833
+1171, 39.033, 00:00:39.033

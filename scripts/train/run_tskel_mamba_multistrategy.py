@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Run TSkel-Mamba across multiple data split strategies.
+
+This keeps the same experiment style used by existing TCN/ST-GCN reports,
+while adding a single entry point for reproducible TSkel-Mamba runs.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import List
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser("Run TSkel-Mamba multi-strategy experiments")
+    parser.add_argument("--project_root", type=str, default=".")
+    parser.add_argument("--python_exe", type=str, default=sys.executable)
+    parser.add_argument("--strategies", type=str, nargs="+", default=["group_random", "stratified", "fixed_videos"]) 
+    parser.add_argument("--val_plan", type=str, default="ppq_tcn_dataset/annotations/validation_least_sample_plan.json")
+    parser.add_argument("--epochs", type=int, default=40)
+    parser.add_argument("--batch_size", type=int, default=32)
+    parser.add_argument("--num_workers", type=int, default=2)
+    parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--weight_decay", type=float, default=1e-4)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seq_len", type=int, default=48)
+    parser.add_argument("--conf_threshold", type=float, default=0.2)
+    parser.add_argument("--val_ratio", type=float, default=0.2)
+    parser.add_argument("--n_splits", type=int, default=5)
+    parser.add_argument("--fold_index", type=int, default=0)
+    parser.add_argument("--group_key", type=str, default="video_id")
+    parser.add_argument("--model_kwargs", type=str, default='{"d_model":256,"num_layers":6,"expand":2,"kernel_size":5,"dropout":0.2}')
+    parser.add_argument("--amp", action="store_true")
+    parser.add_argument("--deduplicate", action="store_true", default=True)
+    parser.add_argument("--no_deduplicate", action="store_false", dest="deduplicate")
+    parser.add_argument("--output_root", type=str, default="runs")
+    parser.add_argument("--name_prefix", type=str, default="skeleton_action_tskel_mamba")
+    parser.add_argument("--dry_run", action="store_true")
+    return parser.parse_args()
+
+
+def _run(cmd: List[str], cwd: Path) -> None:
+    print("[RUN]", " ".join(cmd))
+    subprocess.run(cmd, cwd=str(cwd), check=True)
+
+
+def main() -> None:
+    args = parse_args()
+    root = Path(args.project_root).resolve()
+    py = Path(args.python_exe)
+    train_script = root / "scripts" / "train" / "train_skeleton_action_classifier.py"
+
+    if not py.exists():
+        raise FileNotFoundError(f"python_exe not found: {py}")
+    if not train_script.exists():
+        raise FileNotFoundError(f"training script not found: {train_script}")
+
+    run_manifest = {
+        "project_root": str(root),
+        "python_exe": str(py),
+        "strategies": args.strategies,
+        "model": "tskel_mamba",
+        "model_kwargs": args.model_kwargs,
+        "shared_args": {
+            "epochs": args.epochs,
+            "batch_size": args.batch_size,
+            "num_workers": args.num_workers,
+            "lr": args.lr,
+            "weight_decay": args.weight_decay,
+            "seed": args.seed,
+            "seq_len": args.seq_len,
+            "conf_threshold": args.conf_threshold,
+            "val_ratio": args.val_ratio,
+            "n_splits": args.n_splits,
+            "fold_index": args.fold_index,
+            "group_key": args.group_key,
+            "deduplicate": args.deduplicate,
+            "amp": args.amp,
+        },
+        "runs": [],
+    }
+
+    for strategy in args.strategies:
+        out_dir = Path(args.output_root) / f"{args.name_prefix}_{strategy}_40ep"
+        cmd = [
+            str(py),
+            str(train_script),
+            "--project_root", str(root),
+            "--annotation_files", "ppq_tcn_dataset/annotations/dataset.json",
+            "--split_method", strategy,
+            "--model", "tskel_mamba",
+            "--model_kwargs", args.model_kwargs,
+            "--epochs", str(args.epochs),
+            "--batch_size", str(args.batch_size),
+            "--num_workers", str(args.num_workers),
+            "--lr", str(args.lr),
+            "--weight_decay", str(args.weight_decay),
+            "--seed", str(args.seed),
+            "--seq_len", str(args.seq_len),
+            "--conf_threshold", str(args.conf_threshold),
+            "--val_ratio", str(args.val_ratio),
+            "--n_splits", str(args.n_splits),
+            "--fold_index", str(args.fold_index),
+            "--group_key", str(args.group_key),
+            "--output_dir", str(out_dir),
+        ]
+
+        if args.deduplicate:
+            cmd.append("--deduplicate")
+        if args.amp:
+            cmd.append("--amp")
+
+        if strategy == "fixed_videos":
+            cmd.extend(["--val_plan", args.val_plan])
+
+        run_manifest["runs"].append({"strategy": strategy, "output_dir": str(out_dir), "command": cmd})
+
+        if not args.dry_run:
+            _run(cmd, cwd=root)
+
+    manifest_dir = root / args.output_root
+    manifest_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path = manifest_dir / f"{args.name_prefix}_multistrategy_manifest.json"
+    manifest_path.write_text(json.dumps(run_manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[OK] manifest: {manifest_path}")
+
+
+if __name__ == "__main__":
+    main()

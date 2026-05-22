@@ -1,0 +1,10 @@
+# Hit Frame Labeling Results
+# Video File: forehand-lob02-2.mp4
+# Video FPS: 60.00
+# Total Frames: 1397
+# Labeling Time: 2026-05-05 22:41:00
+# Total Markers: 2
+# F key step: 3 frames
+# Format: Frame, Time(sec), Timecode
+152, 2.533, 00:00:02.533
+446, 7.433, 00:00:07.433
