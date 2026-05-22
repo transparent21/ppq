@@ -1,6 +1,0 @@
-row_key,sample_key,video_id,segment_id,label,label_name,frame_index,frame_filename,image_path,render_ok,render_error,review_status,issue_type,note,updated_at
-001::001_0001::5::frame_000491.png,001::001_0001,001,001_0001,2,backhand-topspin,5,frame_000491.png,images/001_001_0001_005_frame_000491.jpg,true,,pending,,,2026-04-19T10:54:43
-001::001_0016::5::frame_003158.png,001::001_0016,001,001_0016,2,backhand-topspin,5,frame_003158.png,images/001_001_0016_005_frame_003158.jpg,true,,pending,,,2026-04-19T10:54:43
-001::001_0031::5::frame_006099.png,001::001_0031,001,001_0031,2,backhand-topspin,5,frame_006099.png,images/001_001_0031_005_frame_006099.jpg,true,,pending,,,2026-04-19T10:54:43
-001::001_0047::5::frame_008341.png,001::001_0047,001,001_0047,2,backhand-topspin,5,frame_008341.png,images/001_001_0047_005_frame_008341.jpg,true,,pending,,,2026-04-19T10:54:43
-001::001_0062::5::frame_012375.png,001::001_0062,001,001_0062,2,backhand-topspin,5,frame_012375.png,images/001_001_0062_005_frame_012375.jpg,true,,pending,,,2026-04-19T10:54:43
