@@ -9,6 +9,12 @@ import torch
 from torch.utils.data import Dataset
 
 BODY_JOINTS = 18
+JOINT_SETS = {
+    "all": list(range(18)),
+    "upper_hips": [0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 14, 15, 16, 17],
+    "upper_clean": [0, 1, 2, 3, 4, 5, 6, 7, 14, 15, 16, 17],
+    "arms_only": [1, 2, 3, 4, 5, 6, 7],
+}
 BODY_EDGES = [
     (0, 1),
     (1, 2),
@@ -126,10 +132,22 @@ def _safe_scale(body: np.ndarray, conf_th: float) -> float:
     return 1.0
 
 
-def _parse_body_sequence(skeleton_path: Path, conf_th: float) -> Tuple[np.ndarray, np.ndarray]:
+def joint_indices_for_set(joint_set: str) -> List[int]:
+    key = joint_set.lower().strip()
+    if key not in JOINT_SETS:
+        raise ValueError(f"Unknown joint_set='{joint_set}'. Supported: {', '.join(sorted(JOINT_SETS))}")
+    return list(JOINT_SETS[key])
+
+
+def list_joint_sets() -> List[str]:
+    return sorted(JOINT_SETS.keys())
+
+
+def _parse_body_sequence(skeleton_path: Path, conf_th: float, joint_indices: Sequence[int]) -> Tuple[np.ndarray, np.ndarray]:
     payload = _load_json(skeleton_path)
     frames = payload.get("frames", [])
-    seq = np.zeros((len(frames), BODY_JOINTS, 3), dtype=np.float32)
+    out_joints = len(joint_indices)
+    seq = np.zeros((len(frames), out_joints, 3), dtype=np.float32)
     valid_t = np.zeros((len(frames),), dtype=np.float32)
 
     for t, frame in enumerate(frames):
@@ -153,8 +171,10 @@ def _parse_body_sequence(skeleton_path: Path, conf_th: float) -> Tuple[np.ndarra
         coords = (coords - root[None, :]) / scale
         coords = coords * mask
 
-        seq[t, :j, :2] = coords
-        seq[t, :j, 2:3] = np.clip(conf, 0.0, 1.0)
+        for out_idx, src_idx in enumerate(joint_indices):
+            if src_idx < j:
+                seq[t, out_idx, :2] = coords[src_idx]
+                seq[t, out_idx, 2:3] = np.clip(conf[src_idx], 0.0, 1.0)
 
         if float(mask.sum()) > 0:
             valid_t[t] = 1.0
@@ -181,6 +201,7 @@ class SkeletonActionDataset(Dataset):
         conf_threshold: float = 0.2,
         is_train: bool = True,
         seed: int = 42,
+        joint_set: str = "all",
     ) -> None:
         self.samples = list(samples)
         self.project_root = Path(project_root)
@@ -188,6 +209,9 @@ class SkeletonActionDataset(Dataset):
         self.conf_threshold = float(conf_threshold)
         self.is_train = bool(is_train)
         self.rng = random.Random(seed)
+        self.joint_set = joint_set.lower().strip()
+        self.joint_indices = joint_indices_for_set(self.joint_set)
+        self.num_joints = len(self.joint_indices)
 
         if self.seq_len <= 0:
             raise ValueError("seq_len must be positive")
@@ -199,13 +223,17 @@ class SkeletonActionDataset(Dataset):
         row = self.samples[index]
         skeleton_path = _resolve_path(self.project_root, row["skeleton_path"])
         try:
-            seq, valid_t = _parse_body_sequence(skeleton_path, conf_th=self.conf_threshold)
+            seq, valid_t = _parse_body_sequence(
+                skeleton_path,
+                conf_th=self.conf_threshold,
+                joint_indices=self.joint_indices,
+            )
         except FileNotFoundError:
             # Keep training robust when a tiny number of broken annotations exist.
-            seq = np.zeros((0, BODY_JOINTS, 3), dtype=np.float32)
+            seq = np.zeros((0, self.num_joints, 3), dtype=np.float32)
             valid_t = np.zeros((0,), dtype=np.float32)
         except json.JSONDecodeError:
-            seq = np.zeros((0, BODY_JOINTS, 3), dtype=np.float32)
+            seq = np.zeros((0, self.num_joints, 3), dtype=np.float32)
             valid_t = np.zeros((0,), dtype=np.float32)
         t = seq.shape[0]
         start, end = _temporal_slice_indices(
@@ -217,7 +245,7 @@ class SkeletonActionDataset(Dataset):
         seq = seq[start:end]
         valid_t = valid_t[start:end]
 
-        out = np.zeros((self.seq_len, BODY_JOINTS, 3), dtype=np.float32)
+        out = np.zeros((self.seq_len, self.num_joints, 3), dtype=np.float32)
         out_mask = np.zeros((self.seq_len,), dtype=np.float32)
 
         copy_len = min(seq.shape[0], self.seq_len)
@@ -398,6 +426,151 @@ def split_samples_group_kfold(
     return train_samples, val_samples
 
 
+def _build_label_groups(samples: Sequence[Dict], group_key: str) -> Dict[int, Dict[str, List[Dict]]]:
+    groups: Dict[str, List[Dict]] = {}
+    for row in samples:
+        key = str(row[group_key])
+        groups.setdefault(key, []).append(row)
+
+    by_label: Dict[int, Dict[str, List[Dict]]] = {}
+    for gid, rows in groups.items():
+        labels = {int(row["label"]) for row in rows}
+        if len(labels) != 1:
+            raise ValueError(
+                f"stratified group split requires one label per group. "
+                f"group_key='{group_key}' group='{gid}' has labels={sorted(labels)}"
+            )
+        label = next(iter(labels))
+        by_label.setdefault(label, {})[gid] = rows
+    return by_label
+
+
+def _choose_groups_closest_to_target(
+    group_items: Sequence[Tuple[str, List[Dict]]],
+    target_count: int,
+    target_group_count: int,
+) -> List[str]:
+    if len(group_items) <= 1:
+        return []
+
+    states: Dict[int, Tuple[List[str], int]] = {0: ([], 0)}
+    for gid, rows in group_items:
+        count = len(rows)
+        for current_sum, (current_groups, current_count) in list(states.items()):
+            new_sum = current_sum + count
+            if new_sum not in states:
+                states[new_sum] = (current_groups + [gid], current_count + 1)
+
+    total_count = sum(len(rows) for _, rows in group_items)
+    best_groups: List[str] = []
+    best_score: Optional[Tuple[int, int, int]] = None
+    for sample_count, (group_ids, group_count) in states.items():
+        if group_count == 0 or group_count == len(group_items):
+            continue
+        score = (
+            abs(sample_count - target_count),
+            abs(group_count - target_group_count),
+            abs((total_count - sample_count) - target_count),
+        )
+        if best_score is None or score < best_score:
+            best_score = score
+            best_groups = group_ids
+    return best_groups
+
+
+def split_samples_stratified_group(
+    samples: Sequence[Dict],
+    val_ratio: float,
+    seed: int,
+    group_key: str = "video_id",
+) -> Tuple[List[Dict], List[Dict], List[str]]:
+    if not 0.0 < val_ratio < 1.0:
+        raise ValueError("val_ratio must be in (0, 1)")
+
+    by_label = _build_label_groups(samples=samples, group_key=group_key)
+    rng = random.Random(seed)
+    val_group_set = set()
+
+    for label, groups in sorted(by_label.items()):
+        group_items = sorted(groups.items())
+        rng.shuffle(group_items)
+        target_count = int(round(sum(len(rows) for _, rows in group_items) * val_ratio))
+        target_group_count = max(1, int(round(len(group_items) * val_ratio)))
+        selected = _choose_groups_closest_to_target(
+            group_items=group_items,
+            target_count=target_count,
+            target_group_count=target_group_count,
+        )
+        if not selected and len(group_items) > 1:
+            selected = [min(group_items, key=lambda item: abs(len(item[1]) - target_count))[0]]
+        val_group_set.update(selected)
+
+    train_samples: List[Dict] = []
+    val_samples: List[Dict] = []
+    for row in samples:
+        if str(row[group_key]) in val_group_set:
+            val_samples.append(row)
+        else:
+            train_samples.append(row)
+
+    _validate_non_empty_split(train_samples, val_samples, "stratified_group")
+    return train_samples, val_samples, sorted(val_group_set)
+
+
+def split_samples_stratified_group_kfold(
+    samples: Sequence[Dict],
+    n_splits: int,
+    fold_index: int,
+    seed: int,
+    group_key: str = "video_id",
+) -> Tuple[List[Dict], List[Dict], List[str]]:
+    if n_splits < 2:
+        raise ValueError("n_splits must be >= 2")
+    if fold_index < 0 or fold_index >= n_splits:
+        raise ValueError("fold_index must be in [0, n_splits)")
+
+    by_label = _build_label_groups(samples=samples, group_key=group_key)
+    total_groups = sum(len(groups) for groups in by_label.values())
+    if total_groups < n_splits:
+        raise ValueError(f"Not enough groups for KFold: groups={total_groups}, n_splits={n_splits}")
+
+    rng = random.Random(seed)
+    fold_group_ids: List[List[str]] = [[] for _ in range(n_splits)]
+    fold_label_counts: List[Counter] = [Counter() for _ in range(n_splits)]
+    fold_total_counts = [0 for _ in range(n_splits)]
+
+    for label, groups in sorted(by_label.items()):
+        group_items = sorted(groups.items())
+        rng.shuffle(group_items)
+        group_items.sort(key=lambda item: len(item[1]), reverse=True)
+
+        for gid, rows in group_items:
+            fold = min(
+                range(n_splits),
+                key=lambda idx: (
+                    fold_label_counts[idx][label],
+                    fold_total_counts[idx],
+                    len(fold_group_ids[idx]),
+                    idx,
+                ),
+            )
+            fold_group_ids[fold].append(gid)
+            fold_label_counts[fold][label] += len(rows)
+            fold_total_counts[fold] += len(rows)
+
+    val_group_set = set(fold_group_ids[fold_index])
+    train_samples: List[Dict] = []
+    val_samples: List[Dict] = []
+    for row in samples:
+        if str(row[group_key]) in val_group_set:
+            val_samples.append(row)
+        else:
+            train_samples.append(row)
+
+    _validate_non_empty_split(train_samples, val_samples, "stratified_group_kfold")
+    return train_samples, val_samples, sorted(val_group_set)
+
+
 def split_samples(
     samples: Sequence[Dict],
     split_method: str,
@@ -455,8 +628,40 @@ def split_samples(
             "group_key": group_key,
         }
 
+    if method == "stratified_group":
+        train_samples, val_samples, val_group_ids = split_samples_stratified_group(
+            samples=samples,
+            val_ratio=val_ratio,
+            seed=seed,
+            group_key=group_key,
+        )
+        return train_samples, val_samples, {
+            "split_method": method,
+            "val_ratio": val_ratio,
+            "seed": seed,
+            "group_key": group_key,
+            "val_group_ids": val_group_ids,
+        }
+
+    if method == "stratified_group_kfold":
+        train_samples, val_samples, val_group_ids = split_samples_stratified_group_kfold(
+            samples=samples,
+            n_splits=n_splits,
+            fold_index=fold_index,
+            seed=seed,
+            group_key=group_key,
+        )
+        return train_samples, val_samples, {
+            "split_method": method,
+            "n_splits": n_splits,
+            "fold_index": fold_index,
+            "seed": seed,
+            "group_key": group_key,
+            "val_group_ids": val_group_ids,
+        }
+
     raise ValueError(
-        f"Unsupported split_method='{split_method}'. Supported: fixed_videos, random, stratified, group_random, group_kfold"
+        f"Unsupported split_method='{split_method}'. Supported: {', '.join(list_split_methods())}"
     )
 
 
@@ -491,6 +696,7 @@ def build_train_val_datasets(
     n_splits: int = 5,
     fold_index: int = 0,
     group_key: str = "video_id",
+    joint_set: str = "all",
 ) -> Tuple[SkeletonActionDataset, SkeletonActionDataset, Dict]:
     samples = _load_annotations(annotation_paths=annotation_paths, deduplicate=deduplicate)
 
@@ -516,6 +722,7 @@ def build_train_val_datasets(
         conf_threshold=conf_threshold,
         is_train=True,
         seed=seed,
+        joint_set=joint_set,
     )
     val_ds = SkeletonActionDataset(
         samples=val_samples,
@@ -524,6 +731,7 @@ def build_train_val_datasets(
         conf_threshold=conf_threshold,
         is_train=False,
         seed=seed,
+        joint_set=joint_set,
     )
 
     num_classes = max(int(x["label"]) for x in samples) + 1
@@ -532,17 +740,32 @@ def build_train_val_datasets(
         num_classes=num_classes,
     )
 
+    meta_val_ids = val_ids or []
+    if not meta_val_ids and group_key == "video_id" and "val_group_ids" in split_meta:
+        meta_val_ids = list(split_meta["val_group_ids"])
+
     meta = {
         "num_classes": num_classes,
-        "val_video_ids": val_ids or [],
+        "val_video_ids": meta_val_ids,
         "split": split_meta,
         "train_size": len(train_samples),
         "val_size": len(val_samples),
         "train_hist": summarize_label_hist(train_samples),
         "val_hist": summarize_label_hist(val_samples),
+        "joint_set": train_ds.joint_set,
+        "joint_indices": train_ds.joint_indices,
+        "num_joints": train_ds.num_joints,
     }
     return train_ds, val_ds, {"class_weights": class_weights, "meta": meta, "samples": samples}
 
 
 def list_split_methods() -> List[str]:
-    return ["fixed_videos", "random", "stratified", "group_random", "group_kfold"]
+    return [
+        "fixed_videos",
+        "random",
+        "stratified",
+        "group_random",
+        "group_kfold",
+        "stratified_group",
+        "stratified_group_kfold",
+    ]

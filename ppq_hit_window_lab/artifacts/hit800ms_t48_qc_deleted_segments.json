@@ -1,0 +1,1872 @@
+[
+  {
+    "video_id": "001",
+    "segment_id": "001_0011",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 2036,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/001.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/001/001_0011/skeleton_sequence.json",
+    "reason": "problem_type:骨架错位"
+  },
+  {
+    "video_id": "002",
+    "segment_id": "002_0004",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 121,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/002.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/002/002_0004/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "007",
+    "segment_id": "007_0016",
+    "label": 6,
+    "label_name": "forehand-topspin",
+    "hit_frame": 785,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-topspin/007.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/007/007_0016/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "017",
+    "segment_id": "017_0024",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1562,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/017.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/017/017_0024/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "017",
+    "segment_id": "017_0025",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1590,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/017.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/017/017_0025/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "017",
+    "segment_id": "017_0050",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 5332,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/017.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/017/017_0050/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "017",
+    "segment_id": "017_0051",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 5361,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/017.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/017/017_0051/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "017",
+    "segment_id": "017_0052",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 5389,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/017.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/017/017_0052/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "017",
+    "segment_id": "017_0053",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 5416,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/017.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/017/017_0053/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "017",
+    "segment_id": "017_0069",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 6196,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/017.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/017/017_0069/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "029",
+    "segment_id": "029_0007",
+    "label": 0,
+    "label_name": "backhand-block",
+    "hit_frame": 166,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-block/029.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/029/029_0007/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "062",
+    "segment_id": "062_0001",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 32,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/062.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/062/062_0001/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "062",
+    "segment_id": "062_0004",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 104,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/062.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/062/062_0004/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "063",
+    "segment_id": "063_0001",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 2467,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/063.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/063/063_0001/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "063",
+    "segment_id": "063_0004",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 2704,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/063.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/063/063_0004/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "063",
+    "segment_id": "063_0005",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 2782,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/063.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/063/063_0005/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "063",
+    "segment_id": "063_0006",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 2859,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/063.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/063/063_0006/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "063",
+    "segment_id": "063_0007",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 2937,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/063.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/063/063_0007/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "063",
+    "segment_id": "063_0009",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 3082,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/063.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/063/063_0009/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "063",
+    "segment_id": "063_0010",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 3154,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/063.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/063/063_0010/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "063",
+    "segment_id": "063_0011",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 3223,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/063.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/063/063_0011/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "063",
+    "segment_id": "063_0012",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 3295,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/063.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/063/063_0012/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "063",
+    "segment_id": "063_0013",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 3364,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/063.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/063/063_0013/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "063",
+    "segment_id": "063_0016",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 3622,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/063.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/063/063_0016/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "063",
+    "segment_id": "063_0017",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 3691,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/063.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/063/063_0017/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "063",
+    "segment_id": "063_0018",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 3772,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/063.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/063/063_0018/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "063",
+    "segment_id": "063_0019",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 3855,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/063.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/063/063_0019/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "063",
+    "segment_id": "063_0020",
+    "label": 2,
+    "label_name": "backhand-topspin",
+    "hit_frame": 3936,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/backhand-topspin/063.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/063/063_0020/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "074",
+    "segment_id": "074_0001",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4601,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/074.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/074/074_0001/skeleton_sequence.json",
+    "reason": "delete_video:074"
+  },
+  {
+    "video_id": "074",
+    "segment_id": "074_0002",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4910,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/074.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/074/074_0002/skeleton_sequence.json",
+    "reason": "delete_video:074"
+  },
+  {
+    "video_id": "074",
+    "segment_id": "074_0003",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 5516,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/074.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/074/074_0003/skeleton_sequence.json",
+    "reason": "delete_video:074"
+  },
+  {
+    "video_id": "074",
+    "segment_id": "074_0004",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 6540,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/074.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/074/074_0004/skeleton_sequence.json",
+    "reason": "delete_video:074"
+  },
+  {
+    "video_id": "074",
+    "segment_id": "074_0005",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 6780,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/074.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/074/074_0005/skeleton_sequence.json",
+    "reason": "delete_video:074"
+  },
+  {
+    "video_id": "076",
+    "segment_id": "076_0001",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2605,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/076.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/076/076_0001/skeleton_sequence.json",
+    "reason": "delete_video:076"
+  },
+  {
+    "video_id": "076",
+    "segment_id": "076_0002",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2769,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/076.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/076/076_0002/skeleton_sequence.json",
+    "reason": "delete_video:076"
+  },
+  {
+    "video_id": "076",
+    "segment_id": "076_0003",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3160,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/076.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/076/076_0003/skeleton_sequence.json",
+    "reason": "delete_video:076"
+  },
+  {
+    "video_id": "076",
+    "segment_id": "076_0004",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3335,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/076.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/076/076_0004/skeleton_sequence.json",
+    "reason": "delete_video:076"
+  },
+  {
+    "video_id": "076",
+    "segment_id": "076_0005",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3473,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/076.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/076/076_0005/skeleton_sequence.json",
+    "reason": "delete_video:076"
+  },
+  {
+    "video_id": "076",
+    "segment_id": "076_0006",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3722,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/076.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/076/076_0006/skeleton_sequence.json",
+    "reason": "delete_video:076"
+  },
+  {
+    "video_id": "076",
+    "segment_id": "076_0007",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4039,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/076.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/076/076_0007/skeleton_sequence.json",
+    "reason": "delete_video:076"
+  },
+  {
+    "video_id": "076",
+    "segment_id": "076_0008",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4400,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/076.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/076/076_0008/skeleton_sequence.json",
+    "reason": "delete_video:076"
+  },
+  {
+    "video_id": "076",
+    "segment_id": "076_0009",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4499,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/076.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/076/076_0009/skeleton_sequence.json",
+    "reason": "delete_video:076"
+  },
+  {
+    "video_id": "076",
+    "segment_id": "076_0010",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4630,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/076.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/076/076_0010/skeleton_sequence.json",
+    "reason": "delete_video:076"
+  },
+  {
+    "video_id": "076",
+    "segment_id": "076_0011",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4925,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/076.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/076/076_0011/skeleton_sequence.json",
+    "reason": "delete_video:076"
+  },
+  {
+    "video_id": "076",
+    "segment_id": "076_0012",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 5118,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/076.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/076/076_0012/skeleton_sequence.json",
+    "reason": "delete_video:076"
+  },
+  {
+    "video_id": "076",
+    "segment_id": "076_0013",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 5217,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/076.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/076/076_0013/skeleton_sequence.json",
+    "reason": "delete_video:076"
+  },
+  {
+    "video_id": "081",
+    "segment_id": "081_0013",
+    "label": 6,
+    "label_name": "forehand-topspin",
+    "hit_frame": 1352,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-topspin/081.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/081/081_0013/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "087",
+    "segment_id": "087_0002",
+    "label": 6,
+    "label_name": "forehand-topspin",
+    "hit_frame": 1338,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-topspin/087.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/087/087_0002/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0001",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1071,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0001/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0002",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1108,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0002/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0003",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1156,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0003/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0004",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1209,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0004/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0005",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1268,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0005/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0006",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1401,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0006/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0007",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1728,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0007/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0008",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1797,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0008/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0009",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1869,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0009/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0013",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2562,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0013/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0014",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2607,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0014/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0015",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2652,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0015/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0017",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3033,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0017/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0018",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3084,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0018/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0019",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3219,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0019/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0020",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3252,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0020/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0021",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3293,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0021/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0022",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3338,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0022/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0023",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3386,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0023/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0025",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3477,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0025/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0026",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3657,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0026/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0027",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3774,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0027/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0028",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3889,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0028/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0029",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3951,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0029/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0030",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4073,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0030/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0031",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4133,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0031/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0032",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4204,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0032/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0033",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4276,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0033/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0034",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4619,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0034/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0035",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4670,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0035/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0036",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4721,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0036/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0037",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4780,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0037/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0038",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4849,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0038/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0039",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 5148,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0039/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0040",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 5181,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0040/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0045",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 5614,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0045/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0046",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 5694,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0046/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0047",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 5773,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0047/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0048",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 6001,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0048/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0049",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 6043,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0049/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0050",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 6085,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0050/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0051",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 6127,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0051/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0052",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 6347,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0052/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0053",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 6422,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0053/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0054",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 6477,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0054/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "101",
+    "segment_id": "101_0055",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 6547,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/101.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/101/101_0055/skeleton_sequence.json",
+    "reason": "delete_video:101"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0001",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 124,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0001/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0002",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 151,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0002/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0003",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 183,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0003/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0006",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 330,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0006/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0007",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1142,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0007/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0008",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1226,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0008/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0009",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1277,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0009/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0010",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1339,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0010/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0011",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1409,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0011/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0012",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1490,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0012/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0013",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1868,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0013/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0014",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1931,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0014/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0015",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2014,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0015/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0016",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2099,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0016/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0017",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2284,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0017/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0018",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2322,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0018/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0019",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2364,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0019/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0020",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2428,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0020/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0021",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2523,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0021/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0022",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2594,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0022/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0023",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2753,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0023/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0024",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2846,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0024/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0025",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2927,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0025/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0026",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3198,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0026/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0027",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3255,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0027/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0028",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3303,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0028/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0029",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3390,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0029/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0030",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3482,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0030/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0031",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3776,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0031/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0032",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3836,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0032/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0033",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3882,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0033/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0034",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3920,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0034/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0035",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3958,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0035/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0036",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4018,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0036/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0037",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4110,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0037/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0038",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4200,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0038/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0039",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4449,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0039/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0040",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4484,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0040/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0042",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4673,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0042/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0043",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4766,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0043/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0044",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4856,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0044/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0045",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4948,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0045/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "102",
+    "segment_id": "102_0046",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 4992,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/102.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/102/102_0046/skeleton_sequence.json",
+    "reason": "delete_video:102"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0001",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 66,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0001/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0002",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 114,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0002/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0003",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 190,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0003/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0004",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 360,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0004/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0005",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 435,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0005/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0006",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 499,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0006/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0007",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 569,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0007/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0008",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 643,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0008/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0009",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 955,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0009/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0010",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1006,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0010/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0011",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1041,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0011/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0012",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1083,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0012/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0013",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1137,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0013/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0014",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1217,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0014/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0015",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1293,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0015/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0016",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1380,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0016/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0017",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1672,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0017/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0018",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1735,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0018/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0019",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1789,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0019/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0020",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1867,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0020/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0021",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1948,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0021/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0022",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2022,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0022/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0023",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2368,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0023/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0024",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2429,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0024/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0025",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2515,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0025/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0026",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2578,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0026/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0027",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2645,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0027/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0028",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2726,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0028/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0029",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2792,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0029/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0030",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 2970,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0030/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0031",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3261,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0031/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0032",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3285,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0032/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0033",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3348,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0033/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0034",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3403,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0034/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0035",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3477,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0035/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0036",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3549,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0036/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0037",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3618,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0037/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0038",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3762,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0038/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0039",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3822,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0039/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "103",
+    "segment_id": "103_0040",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 3899,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/103.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/103/103_0040/skeleton_sequence.json",
+    "reason": "delete_video:103"
+  },
+  {
+    "video_id": "104",
+    "segment_id": "104_0001",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 53,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/104.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/104/104_0001/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "104",
+    "segment_id": "104_0003",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 662,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/104.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/104/104_0003/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "104",
+    "segment_id": "104_0006",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 800,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/104.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/104/104_0006/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "104",
+    "segment_id": "104_0007",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 821,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/104.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/104/104_0007/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "104",
+    "segment_id": "104_0011",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1122,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/104.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/104/104_0011/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "104",
+    "segment_id": "104_0012",
+    "label": 5,
+    "label_name": "forehand-lob",
+    "hit_frame": 1158,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-lob/104.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/104/104_0012/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "114",
+    "segment_id": "114_0013",
+    "label": 6,
+    "label_name": "forehand-topspin",
+    "hit_frame": 781,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-topspin/114.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/114/114_0013/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "114",
+    "segment_id": "114_0020",
+    "label": 6,
+    "label_name": "forehand-topspin",
+    "hit_frame": 1654,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-topspin/114.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/114/114_0020/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "114",
+    "segment_id": "114_0030",
+    "label": 6,
+    "label_name": "forehand-topspin",
+    "hit_frame": 2628,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-topspin/114.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/114/114_0030/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  },
+  {
+    "video_id": "114",
+    "segment_id": "114_0031",
+    "label": 6,
+    "label_name": "forehand-topspin",
+    "hit_frame": 2679,
+    "source_video": "ppq_tcn_dataset/raw_data/videos/forehand-topspin/114.mp4",
+    "skeleton_path": "ppq_hit_window_lab/data/skeleton_windows/hit800ms_t48/114/114_0031/skeleton_sequence.json",
+    "reason": "problem_type:其他"
+  }
+]

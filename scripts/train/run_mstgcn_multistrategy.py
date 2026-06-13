@@ -21,7 +21,7 @@ def parse_args() -> argparse.Namespace:
         "--strategies",
         type=str,
         nargs="+",
-        default=["fixed_videos", "random", "stratified", "group_random", "group_kfold"],
+        default=["stratified_group", "stratified_group_kfold", "fixed_videos", "random", "stratified", "group_random", "group_kfold"],
     )
     parser.add_argument("--val_plan", type=str, default="ppq_tcn_dataset/annotations/validation_least_sample_plan.json")
     parser.add_argument("--epochs", type=int, default=60)
@@ -91,12 +91,12 @@ def main() -> None:
 
     for strategy in args.strategies:
         fold_indices = [0]
-        if strategy == "group_kfold":
+        if strategy in {"group_kfold", "stratified_group_kfold"}:
             fold_indices = list(range(args.n_splits))
 
         for fold_index in fold_indices:
             suffix = f"{strategy}_60ep"
-            if strategy == "group_kfold":
+            if strategy in {"group_kfold", "stratified_group_kfold"}:
                 suffix = f"{strategy}_fold{fold_index}_60ep"
             out_dir = Path(args.output_root) / f"{args.name_prefix}_{suffix}"
 

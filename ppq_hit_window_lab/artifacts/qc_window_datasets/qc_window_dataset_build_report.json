@@ -1,0 +1,62 @@
+{
+  "output_root": "ppq_hit_window_lab/artifacts/qc_window_datasets",
+  "results": [
+    {
+      "name": "qc_hit600ms_t40",
+      "dataset": "ppq_hit_window_lab/artifacts/qc_window_datasets/qc_hit600ms_t40_dataset.json",
+      "samples": 2607,
+      "videos": 96,
+      "target_len": 40,
+      "mode": "central_600ms_from_qc800"
+    },
+    {
+      "name": "qc_hit800ms_t48",
+      "dataset": "ppq_hit_window_lab/artifacts/qc_window_datasets/qc_hit800ms_t48_dataset.json",
+      "samples": 2607,
+      "videos": 96,
+      "target_len": 48,
+      "mode": "direct_qc800_copy"
+    },
+    {
+      "name": "qc_hit1000ms_t64",
+      "dataset": "ppq_hit_window_lab/artifacts/qc_window_datasets/qc_hit1000ms_t64_dataset.json",
+      "samples": 2607,
+      "videos": 96,
+      "target_len": 64,
+      "mode": "qc800_resampled_t64_control"
+    }
+  ],
+  "fixed_val_plan": {
+    "name": "qc_fixed_val_video_ids_seed42",
+    "description": "Fixed validation videos generated from the final QC 800ms/T48 dataset with stratified_group seed=42.",
+    "source_dataset": "ppq_hit_window_lab/artifacts/qc_window_datasets/qc_hit800ms_t48_dataset.json",
+    "split_method": "fixed_videos",
+    "seed": 42,
+    "val_ratio": 0.2,
+    "train_size": 2123,
+    "val_size": 484,
+    "video_ids": [
+      "006",
+      "015",
+      "019",
+      "020",
+      "024",
+      "028",
+      "029",
+      "030",
+      "037",
+      "038",
+      "043",
+      "044",
+      "059",
+      "068",
+      "070",
+      "071",
+      "084",
+      "087",
+      "100",
+      "107",
+      "109"
+    ]
+  }
+}

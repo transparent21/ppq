@@ -21,3 +21,8 @@ Datatemp/
 reports/
 
 runs/
+
+model.zip
+*.pt
+*.pth
+*.caffemodel

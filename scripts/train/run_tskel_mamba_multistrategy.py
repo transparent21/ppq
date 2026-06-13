@@ -19,7 +19,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser("Run TSkel-Mamba multi-strategy experiments")
     parser.add_argument("--project_root", type=str, default=".")
     parser.add_argument("--python_exe", type=str, default=sys.executable)
-    parser.add_argument("--strategies", type=str, nargs="+", default=["group_random", "stratified", "fixed_videos"]) 
+    parser.add_argument("--strategies", type=str, nargs="+", default=["stratified_group", "stratified_group_kfold", "fixed_videos"])
     parser.add_argument("--val_plan", type=str, default="ppq_tcn_dataset/annotations/validation_least_sample_plan.json")
     parser.add_argument("--epochs", type=int, default=40)
     parser.add_argument("--batch_size", type=int, default=32)
@@ -85,42 +85,55 @@ def main() -> None:
     }
 
     for strategy in args.strategies:
-        out_dir = Path(args.output_root) / f"{args.name_prefix}_{strategy}_40ep"
-        cmd = [
-            str(py),
-            str(train_script),
-            "--project_root", str(root),
-            "--annotation_files", "ppq_tcn_dataset/annotations/dataset.json",
-            "--split_method", strategy,
-            "--model", "tskel_mamba",
-            "--model_kwargs", args.model_kwargs,
-            "--epochs", str(args.epochs),
-            "--batch_size", str(args.batch_size),
-            "--num_workers", str(args.num_workers),
-            "--lr", str(args.lr),
-            "--weight_decay", str(args.weight_decay),
-            "--seed", str(args.seed),
-            "--seq_len", str(args.seq_len),
-            "--conf_threshold", str(args.conf_threshold),
-            "--val_ratio", str(args.val_ratio),
-            "--n_splits", str(args.n_splits),
-            "--fold_index", str(args.fold_index),
-            "--group_key", str(args.group_key),
-            "--output_dir", str(out_dir),
-        ]
+        fold_indices = [args.fold_index]
+        if strategy == "stratified_group_kfold":
+            fold_indices = list(range(args.n_splits))
 
-        if args.deduplicate:
-            cmd.append("--deduplicate")
-        if args.amp:
-            cmd.append("--amp")
+        for fold_index in fold_indices:
+            suffix = f"{strategy}_40ep"
+            if strategy == "stratified_group_kfold":
+                suffix = f"{strategy}_fold{fold_index}_40ep"
+            out_dir = Path(args.output_root) / f"{args.name_prefix}_{suffix}"
+            cmd = [
+                str(py),
+                str(train_script),
+                "--project_root", str(root),
+                "--annotation_files", "ppq_tcn_dataset/annotations/dataset.json",
+                "--split_method", strategy,
+                "--model", "tskel_mamba",
+                "--model_kwargs", args.model_kwargs,
+                "--epochs", str(args.epochs),
+                "--batch_size", str(args.batch_size),
+                "--num_workers", str(args.num_workers),
+                "--lr", str(args.lr),
+                "--weight_decay", str(args.weight_decay),
+                "--seed", str(args.seed),
+                "--seq_len", str(args.seq_len),
+                "--conf_threshold", str(args.conf_threshold),
+                "--val_ratio", str(args.val_ratio),
+                "--n_splits", str(args.n_splits),
+                "--fold_index", str(fold_index),
+                "--group_key", str(args.group_key),
+                "--output_dir", str(out_dir),
+            ]
 
-        if strategy == "fixed_videos":
-            cmd.extend(["--val_plan", args.val_plan])
+            if args.deduplicate:
+                cmd.append("--deduplicate")
+            if args.amp:
+                cmd.append("--amp")
 
-        run_manifest["runs"].append({"strategy": strategy, "output_dir": str(out_dir), "command": cmd})
+            if strategy == "fixed_videos":
+                cmd.extend(["--val_plan", args.val_plan])
 
-        if not args.dry_run:
-            _run(cmd, cwd=root)
+            run_manifest["runs"].append({
+                "strategy": strategy,
+                "fold_index": fold_index,
+                "output_dir": str(out_dir),
+                "command": cmd,
+            })
+
+            if not args.dry_run:
+                _run(cmd, cwd=root)
 
     manifest_dir = root / args.output_root
     manifest_dir.mkdir(parents=True, exist_ok=True)

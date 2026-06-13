@@ -1,0 +1,33 @@
+{
+  "name": "hit1000ms_t64",
+  "description": "Hit-centered 1000 ms window resampled to 64 time steps.",
+  "annotation_file": "ppq_tcn_dataset/annotations/dataset.json",
+  "video_root": "ppq_tcn_dataset/raw_data/videos",
+  "hit_doc_root": "ppq_tcn_dataset/raw_data/hit_docs",
+  "artifact_dir": "artifacts",
+  "data_dir": "data",
+  "pose_cache_dir": "data/pose_cache",
+  "skeleton_window_dir": "data/skeleton_windows",
+  "body_model": "model/body_pose_model.pth",
+  "pre_ms": 500,
+  "post_ms": 500,
+  "target_len": 64,
+  "group_key": "video_id",
+  "val_ratio": 0.2,
+  "kfold_n_splits": 3,
+  "nearby_hit_overlap_ms": 1000,
+  "max_anchor_gap_frames": 15,
+  "min_valid_joints": 6,
+  "low_confidence_frame_ratio": 0.25,
+  "weak_anchor_frame_ratio": 0.25,
+  "interpolated_heavy_min_unique_ratio": 0.5,
+  "clean_exclude_flags": [
+    "boundary_clipped",
+    "pose_missing",
+    "low_confidence",
+    "hit_frame_out_of_bounds",
+    "missing_video",
+    "missing_hit_doc"
+  ],
+  "strict_source_checks": true
+}

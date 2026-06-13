@@ -23,11 +23,11 @@ python scripts/train/train_skeleton_action_classifier.py --epochs 40 --batch_siz
 - `--annotation_files`: 输入标注列表（可传多个）
 - `--val_plan`: 固定验证集划分文件
 - `--explicit_val_video_ids`: 手动指定验证视频 id
-- `--split_method`: 划分方式，支持 `fixed_videos` / `random` / `stratified` / `group_random` / `group_kfold`
-- `--val_ratio`: 验证集比例（用于 `random` / `stratified` / `group_random`）
-- `--n_splits`: K 折数量（用于 `group_kfold`）
-- `--fold_index`: 当前 fold 编号（用于 `group_kfold`）
-- `--group_key`: 分组字段，默认 `video_id`（用于 `group_random` / `group_kfold`）
+- `--split_method`: 划分方式，支持 `fixed_videos` / `random` / `stratified` / `group_random` / `group_kfold` / `stratified_group` / `stratified_group_kfold`
+- `--val_ratio`: 验证集比例（用于 `random` / `stratified` / `group_random` / `stratified_group`）
+- `--n_splits`: K 折数量（用于 `group_kfold` / `stratified_group_kfold`）
+- `--fold_index`: 当前 fold 编号（用于 `group_kfold` / `stratified_group_kfold`）
+- `--group_key`: 分组字段，默认 `video_id`（用于 group-based 划分）
 - `--seq_len`: 序列长度
 - `--conf_threshold`: 关键点置信度阈值
 - `--deduplicate`: 去重样本
@@ -60,7 +60,17 @@ python scripts/run_stgcn_least_sample_fixed_split.py --amp
 
 ### 1.2) 划分方式示例
 
-- `group_random`（默认，推荐）:
+- `stratified_group`（默认，推荐；按 `video_id` 防泄漏，并尽量按 label 保持验证集比例）:
+```bash
+python scripts/train/train_skeleton_action_classifier.py --split_method stratified_group --val_ratio 0.2 --deduplicate
+```
+
+- `stratified_group_kfold`（推荐用于更稳健评估，按 `video_id` 防泄漏的分层 K 折）:
+```bash
+python scripts/train/train_skeleton_action_classifier.py --split_method stratified_group_kfold --n_splits 3 --fold_index 0 --deduplicate
+```
+
+- `group_random`（防泄漏，但不保证类别均衡）:
 ```bash
 python scripts/train/train_skeleton_action_classifier.py --split_method group_random --val_ratio 0.2 --deduplicate
 ```
@@ -105,16 +115,34 @@ python scripts/train/train_skeleton_action_classifier.py --model tskel_mamba --m
 
 说明：
 - 该模型保持与现有数据输入一致（`[B,T,J,C]` + mask），便于与 TCN/ST-GCN 做同口径对比。
-- 推荐先在 `stratified` 与 `group_random` 两种策略下跑对照，再扩展到 `fixed_videos` 和 `group_kfold`。
+- 推荐优先使用 `stratified_group` 或 `stratified_group_kfold`。`random` / `stratified` 只适合做泄漏对照，不适合作为最终报告分数。
 
-### 3.2) 多策略一键运行（TSkel-Mamba）
+### 3.2) TT-PAMamba（相位感知乒乓球骨架模型）
+
+```bash
+python scripts/train/run_tt_pamamba.py --python_exe D:\opt\module\software\anaconda\envs\openmmlab\python.exe --amp
+```
+
+等价的直接训练命令：
+
+```bash
+python scripts/train/train_skeleton_action_classifier.py --model tt_pamamba --split_method stratified_group --seq_len 128 --deduplicate --model_kwargs '{"d_model":192,"spatial_layers":2,"temporal_layers":3,"dropout":0.2}'
+```
+
+说明：
+- 模型输入仍然是现有 `[B,T,J,3]`，其中 `x/y` 已在 data loader 中做 body-centric normalization，第三维为置信度。
+- 模型内部派生 velocity、acceleration、bone vector、bone length、wrist/elbow speed、arm angle，不引入额外模态。
+- 当前版本已实现 dominant-arm graph、phase-aware MTI、joint-level/part-level temporal scan 和轻量频域速度分支。
+- 自监督预训练、PoseC3D/heatmap teacher 和蒸馏尚未实现，建议作为下一轮迭代。
+
+### 3.3) 多策略一键运行（TSkel-Mamba）
 
 ```bash
 python scripts/train/run_tskel_mamba_multistrategy.py --amp --deduplicate --strategies group_random stratified fixed_videos
 ```
 
 可选参数：
-- `--strategies`: 支持 `fixed_videos` / `random` / `stratified` / `group_random` / `group_kfold`
+- `--strategies`: 支持 `fixed_videos` / `random` / `stratified` / `group_random` / `group_kfold` / `stratified_group` / `stratified_group_kfold`
 - `--val_plan`: 固定划分文件（仅 `fixed_videos` 生效）
 - `--model_kwargs`: TSkel-Mamba 参数 JSON
 - `--dry_run`: 只生成 manifest 不执行训练

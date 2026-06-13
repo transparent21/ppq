@@ -1,4 +1,4 @@
-from typing import Dict, Optional
+from typing import Dict, List, Optional, Sequence, Tuple
 
 import torch
 import torch.nn as nn
@@ -15,8 +15,14 @@ def _masked_mean(x: torch.Tensor, mask: torch.Tensor, dim: int) -> torch.Tensor:
     return num / den
 
 
-def _build_body_adj(num_joints: int) -> torch.Tensor:
+def _joint_id_map(num_joints: int, original_joint_ids: Optional[Sequence[int]] = None) -> Dict[int, int]:
+    ids = list(range(num_joints)) if original_joint_ids is None else [int(x) for x in original_joint_ids]
+    return {orig: idx for idx, orig in enumerate(ids[:num_joints])}
+
+
+def _build_body_adj(num_joints: int, original_joint_ids: Optional[Sequence[int]] = None) -> torch.Tensor:
     adj = torch.eye(num_joints, dtype=torch.float32)
+    local = _joint_id_map(num_joints, original_joint_ids)
     body_edges = [
         (0, 1), (1, 2), (2, 3), (3, 4),
         (1, 5), (5, 6), (6, 7),
@@ -25,9 +31,10 @@ def _build_body_adj(num_joints: int) -> torch.Tensor:
         (0, 14), (14, 16), (0, 15), (15, 17),
     ]
     for a, b in body_edges:
-        if a < num_joints and b < num_joints:
-            adj[a, b] = 1.0
-            adj[b, a] = 1.0
+        if a in local and b in local:
+            ia, ib = local[a], local[b]
+            adj[ia, ib] = 1.0
+            adj[ib, ia] = 1.0
     return adj
 
 
@@ -129,9 +136,17 @@ class STGCNBlock(nn.Module):
 
 
 class STGCNClassifier(nn.Module):
-    def __init__(self, num_joints: int, in_channels: int, num_classes: int, hidden: int = 128, dropout: float = 0.2):
+    def __init__(
+        self,
+        num_joints: int,
+        in_channels: int,
+        num_classes: int,
+        hidden: int = 128,
+        dropout: float = 0.2,
+        original_joint_ids: Optional[Sequence[int]] = None,
+    ):
         super().__init__()
-        self.register_buffer("adj", self._build_adj(num_joints), persistent=False)
+        self.register_buffer("adj", self._build_adj(num_joints, original_joint_ids), persistent=False)
         self.blocks = nn.ModuleList(
             [
                 STGCNBlock(in_channels, hidden // 2, temporal_kernel=5, dropout=dropout),
@@ -147,8 +162,8 @@ class STGCNClassifier(nn.Module):
         )
 
     @staticmethod
-    def _build_adj(num_joints: int) -> torch.Tensor:
-        adj = _build_body_adj(num_joints)
+    def _build_adj(num_joints: int, original_joint_ids: Optional[Sequence[int]] = None) -> torch.Tensor:
+        adj = _build_body_adj(num_joints, original_joint_ids)
         deg = adj.sum(dim=1, keepdim=True).clamp(min=1.0)
         return adj / deg
 
@@ -225,10 +240,17 @@ class SkeletonTransformerClassifier(nn.Module):
 
 
 class AdaptiveGCNLayer(nn.Module):
-    def __init__(self, num_joints: int, in_c: int, out_c: int, dropout: float = 0.2) -> None:
+    def __init__(
+        self,
+        num_joints: int,
+        in_c: int,
+        out_c: int,
+        dropout: float = 0.2,
+        original_joint_ids: Optional[Sequence[int]] = None,
+    ) -> None:
         super().__init__()
         self.theta = nn.Linear(in_c, out_c)
-        self.register_buffer("adj_fixed", _normalize_adj(_build_body_adj(num_joints)), persistent=False)
+        self.register_buffer("adj_fixed", _normalize_adj(_build_body_adj(num_joints, original_joint_ids)), persistent=False)
         self.adj_learn = nn.Parameter(torch.zeros(num_joints, num_joints))
         self.bn = nn.BatchNorm2d(out_c)
         self.dropout = nn.Dropout(dropout)
@@ -291,9 +313,23 @@ class MultiScaleTCN(nn.Module):
 
 
 class MSTGCNBlock(nn.Module):
-    def __init__(self, num_joints: int, in_c: int, out_c: int, stride: int = 1, dropout: float = 0.2) -> None:
+    def __init__(
+        self,
+        num_joints: int,
+        in_c: int,
+        out_c: int,
+        stride: int = 1,
+        dropout: float = 0.2,
+        original_joint_ids: Optional[Sequence[int]] = None,
+    ) -> None:
         super().__init__()
-        self.gcn = AdaptiveGCNLayer(num_joints=num_joints, in_c=in_c, out_c=out_c, dropout=dropout)
+        self.gcn = AdaptiveGCNLayer(
+            num_joints=num_joints,
+            in_c=in_c,
+            out_c=out_c,
+            dropout=dropout,
+            original_joint_ids=original_joint_ids,
+        )
         self.tcn = MultiScaleTCN(channels=out_c, stride=stride, dropout=dropout)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -311,6 +347,7 @@ class MSTGCNClassifier(nn.Module):
         base_channels: int = 96,
         num_blocks: int = 4,
         dropout: float = 0.2,
+        original_joint_ids: Optional[Sequence[int]] = None,
     ) -> None:
         super().__init__()
         self.input_proj = nn.Linear(in_channels, base_channels)
@@ -320,7 +357,16 @@ class MSTGCNClassifier(nn.Module):
         in_c = base_channels
         for i in range(num_blocks):
             out_c = in_c * 2
-            blocks.append(MSTGCNBlock(num_joints=num_joints, in_c=in_c, out_c=out_c, stride=2, dropout=dropout))
+            blocks.append(
+                MSTGCNBlock(
+                    num_joints=num_joints,
+                    in_c=in_c,
+                    out_c=out_c,
+                    stride=2,
+                    dropout=dropout,
+                    original_joint_ids=original_joint_ids,
+                )
+            )
             in_c = out_c
         self.blocks = nn.ModuleList(blocks)
 
@@ -444,15 +490,473 @@ class TSkelMambaClassifier(nn.Module):
         return self.head(pooled)
 
 
+def _temporal_delta(x: torch.Tensor) -> torch.Tensor:
+    delta = torch.zeros_like(x)
+    if x.shape[1] > 1:
+        delta[:, 1:] = x[:, 1:] - x[:, :-1]
+    return delta
+
+
+def _temporal_smooth(x: torch.Tensor, kernel: str = "none") -> torch.Tensor:
+    if kernel == "none" or x.shape[1] <= 2:
+        return x
+    if kernel != "tri3":
+        raise ValueError(f"Unknown temporal smoothing kernel: {kernel}")
+    left = torch.cat([x[:, :1], x[:, :-1]], dim=1)
+    right = torch.cat([x[:, 1:], x[:, -1:]], dim=1)
+    return 0.25 * left + 0.5 * x + 0.25 * right
+
+
+def _joint_angle(a: torch.Tensor, b: torch.Tensor, c: torch.Tensor) -> torch.Tensor:
+    ba = a - b
+    bc = c - b
+    denom = ba.norm(dim=-1).clamp(min=1e-6) * bc.norm(dim=-1).clamp(min=1e-6)
+    cos = (ba * bc).sum(dim=-1) / denom
+    return torch.acos(cos.clamp(-1.0 + 1e-5, 1.0 - 1e-5))
+
+
+def _joint_or_zeros(x: torch.Tensor, idx: Optional[int]) -> torch.Tensor:
+    if idx is None or idx >= x.shape[2]:
+        return x.new_zeros(x.shape[0], x.shape[1], x.shape[-1])
+    return x[:, :, idx]
+
+
+def _dominant_arm_from_motion(
+    coords: torch.Tensor,
+    mask: Optional[torch.Tensor],
+    right_wrist_idx: Optional[int] = 4,
+    left_wrist_idx: Optional[int] = 7,
+) -> torch.Tensor:
+    velocity = _temporal_delta(coords)
+    right_speed = _joint_or_zeros(velocity, right_wrist_idx).norm(dim=-1)
+    left_speed = _joint_or_zeros(velocity, left_wrist_idx).norm(dim=-1)
+    if mask is not None:
+        right_speed = right_speed * mask
+        left_speed = left_speed * mask
+    return right_speed.sum(dim=1) >= left_speed.sum(dim=1)
+
+
+class KinematicFeatureLifting(nn.Module):
+    def __init__(
+        self,
+        num_joints: int,
+        d_model: int,
+        smooth_kernel: str = "none",
+        original_joint_ids: Optional[Sequence[int]] = None,
+    ) -> None:
+        super().__init__()
+        parents = [-1, 0, 1, 2, 3, 1, 5, 6, 1, 8, 9, 1, 11, 12, 0, 0, 14, 15]
+        local = _joint_id_map(num_joints, original_joint_ids)
+        original_ids = list(range(num_joints)) if original_joint_ids is None else [int(x) for x in original_joint_ids[:num_joints]]
+        self.parent_ids = []
+        for orig in original_ids:
+            parent_orig = parents[orig] if 0 <= orig < len(parents) else -1
+            self.parent_ids.append(local.get(parent_orig, -1))
+        self.smooth_kernel = smooth_kernel
+        self.proj = nn.Linear(11, d_model)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        coords = _temporal_smooth(x[..., :2], kernel=self.smooth_kernel)
+        conf = x[..., 2:3]
+        velocity = _temporal_delta(coords)
+        acceleration = _temporal_delta(velocity)
+
+        bone = torch.zeros_like(coords)
+        for joint, parent in enumerate(self.parent_ids):
+            if parent >= 0:
+                bone[:, :, joint] = coords[:, :, joint] - coords[:, :, parent]
+
+        speed = velocity.norm(dim=-1, keepdim=True)
+        bone_len = bone.norm(dim=-1, keepdim=True)
+        features = torch.cat([coords, conf, velocity, speed, acceleration, bone, bone_len], dim=-1)
+        return self.proj(features)
+
+
+class DominantArmGraphBlock(nn.Module):
+    def __init__(
+        self,
+        num_joints: int,
+        channels: int,
+        dropout: float = 0.2,
+        original_joint_ids: Optional[Sequence[int]] = None,
+    ) -> None:
+        super().__init__()
+        self.num_joints = num_joints
+        self.theta = nn.Linear(channels, channels)
+        self.joint_map = _joint_id_map(num_joints, original_joint_ids)
+        self.register_buffer("adj_body", _normalize_adj(_build_body_adj(num_joints, original_joint_ids)), persistent=False)
+        self.adj_learn = nn.Parameter(torch.zeros(num_joints, num_joints))
+        self.alpha = nn.Parameter(torch.tensor(0.5))
+        self.beta = nn.Parameter(torch.tensor(0.1))
+        self.bn = nn.BatchNorm2d(channels)
+        self.dropout = nn.Dropout(dropout)
+
+    def _dominant_adj(self, dominant_right: torch.Tensor, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
+        batch = dominant_right.shape[0]
+        adj = torch.zeros(batch, self.num_joints, self.num_joints, device=device, dtype=dtype)
+        right_chain = [(4, 3), (3, 2), (2, 1), (2, 8), (2, 11)]
+        left_chain = [(7, 6), (6, 5), (5, 1), (5, 8), (5, 11)]
+        for batch_idx in range(batch):
+            chain = right_chain if bool(dominant_right[batch_idx]) else left_chain
+            for a, b in chain:
+                if a in self.joint_map and b in self.joint_map:
+                    ia, ib = self.joint_map[a], self.joint_map[b]
+                    adj[batch_idx, ia, ib] = 1.0
+                    adj[batch_idx, ib, ia] = 1.0
+        eye = torch.eye(self.num_joints, device=device, dtype=dtype).unsqueeze(0)
+        adj = adj + eye
+        deg = adj.sum(dim=-1).clamp(min=1e-6)
+        inv = torch.pow(deg, -0.5)
+        return inv.unsqueeze(-1) * adj * inv.unsqueeze(-2)
+
+    def forward(self, x: torch.Tensor, dominant_right: torch.Tensor) -> torch.Tensor:
+        residual = x
+        x = self.theta(x)
+
+        body = self.adj_body.to(device=x.device, dtype=x.dtype).unsqueeze(0)
+        learn = _normalize_adj(F.relu(self.adj_learn)).to(device=x.device, dtype=x.dtype).unsqueeze(0)
+        dominant = self._dominant_adj(dominant_right, device=x.device, dtype=x.dtype)
+        adj = body + self.alpha.clamp(min=0.0) * dominant + self.beta.clamp(min=0.0) * learn
+
+        x = torch.einsum("bij,btjc->btic", adj, x)
+        x = x.permute(0, 3, 1, 2)
+        x = self.bn(x)
+        x = F.gelu(x)
+        x = self.dropout(x)
+        x = x.permute(0, 2, 3, 1)
+        return F.gelu(x + residual)
+
+
+class PhaseAwareMTI(nn.Module):
+    def __init__(
+        self,
+        channels: int,
+        dropout: float = 0.2,
+        center_prior_strength: float = 0.0,
+        original_joint_ids: Optional[Sequence[int]] = None,
+        num_joints: int = 18,
+    ) -> None:
+        super().__init__()
+        self.center_prior_strength = float(center_prior_strength)
+        self.joint_map = _joint_id_map(num_joints, original_joint_ids)
+        self.phase_detector = nn.Sequential(
+            nn.Linear(3, channels // 2),
+            nn.GELU(),
+            nn.Linear(channels // 2, 1),
+        )
+        self.phase_proj = nn.Linear(3, channels)
+        self.temporal = MultiScaleTCN(channels=channels, stride=1, dropout=dropout)
+
+    def forward(
+        self,
+        x: torch.Tensor,
+        coords: torch.Tensor,
+        dominant_right: torch.Tensor,
+        mask: Optional[torch.Tensor],
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        b, t, _, _ = coords.shape
+        velocity = _temporal_delta(coords)
+
+        right_wrist_speed = _joint_or_zeros(velocity, self.joint_map.get(4)).norm(dim=-1)
+        left_wrist_speed = _joint_or_zeros(velocity, self.joint_map.get(7)).norm(dim=-1)
+        right_elbow_speed = _joint_or_zeros(velocity, self.joint_map.get(3)).norm(dim=-1)
+        left_elbow_speed = _joint_or_zeros(velocity, self.joint_map.get(6)).norm(dim=-1)
+        right_angle = _joint_angle(
+            _joint_or_zeros(coords, self.joint_map.get(2)),
+            _joint_or_zeros(coords, self.joint_map.get(3)),
+            _joint_or_zeros(coords, self.joint_map.get(4)),
+        )
+        left_angle = _joint_angle(
+            _joint_or_zeros(coords, self.joint_map.get(5)),
+            _joint_or_zeros(coords, self.joint_map.get(6)),
+            _joint_or_zeros(coords, self.joint_map.get(7)),
+        )
+
+        selector = dominant_right[:, None]
+        wrist_speed = torch.where(selector, right_wrist_speed, left_wrist_speed)
+        elbow_speed = torch.where(selector, right_elbow_speed, left_elbow_speed)
+        arm_angle = torch.where(selector, right_angle, left_angle)
+        phase_input = torch.stack([wrist_speed, elbow_speed, arm_angle], dim=-1)
+
+        logits = self.phase_detector(phase_input).squeeze(-1)
+        if self.center_prior_strength > 0:
+            time_pos = torch.linspace(0.0, 1.0, t, device=x.device, dtype=x.dtype).unsqueeze(0).expand(b, t)
+            center_penalty = (time_pos - 0.5).pow(2)
+            logits = logits - self.center_prior_strength * center_penalty
+        if mask is not None:
+            logits = logits.masked_fill(mask <= 0, -1e4)
+        phase_prob = torch.softmax(logits, dim=1)
+
+        time_pos = torch.linspace(0.0, 1.0, t, device=x.device, dtype=x.dtype).unsqueeze(0).expand(b, t)
+        hit_time = (phase_prob * time_pos).sum(dim=1, keepdim=True)
+        phase_feat = torch.stack([time_pos, time_pos - hit_time, (time_pos - hit_time).abs()], dim=-1)
+
+        x = x + self.phase_proj(phase_feat).unsqueeze(2)
+        x = self.temporal(x)
+        return x, phase_prob
+
+
+class FrequencyVelocityBranch(nn.Module):
+    def __init__(
+        self,
+        d_model: int,
+        dropout: float = 0.2,
+        keep_bins: int = 12,
+        original_joint_ids: Optional[Sequence[int]] = None,
+        num_joints: int = 18,
+    ) -> None:
+        super().__init__()
+        self.keep_bins = keep_bins
+        joint_map = _joint_id_map(num_joints, original_joint_ids)
+        self.key_ids = [joint_map[idx] for idx in [2, 3, 4, 5, 6, 7] if idx in joint_map]
+        self.num_signals = max(1, len(self.key_ids))
+        self.proj = nn.Sequential(
+            nn.Linear(keep_bins * self.num_signals, d_model),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(d_model, d_model),
+        )
+
+    def forward(self, coords: torch.Tensor, mask: Optional[torch.Tensor]) -> torch.Tensor:
+        velocity = _temporal_delta(coords)
+        if self.key_ids:
+            signal = velocity[:, :, self.key_ids].norm(dim=-1)
+        else:
+            signal = velocity.new_zeros(velocity.shape[0], velocity.shape[1], self.num_signals)
+        if mask is not None:
+            signal = signal * mask.unsqueeze(-1)
+        freq = torch.fft.rfft(signal, dim=1).abs()
+        bins = min(self.keep_bins, freq.shape[1])
+        freq = freq[:, :bins]
+        if bins < self.keep_bins:
+            pad = freq.new_zeros(freq.shape[0], self.keep_bins - bins, freq.shape[2])
+            freq = torch.cat([freq, pad], dim=1)
+        return self.proj(freq.reshape(freq.shape[0], -1))
+
+
+class TTPAMambaClassifier(nn.Module):
+    def __init__(
+        self,
+        num_joints: int,
+        in_channels: int,
+        num_classes: int,
+        d_model: int = 192,
+        spatial_layers: int = 2,
+        temporal_layers: int = 3,
+        expand: int = 2,
+        kernel_size: int = 5,
+        dropout: float = 0.2,
+        use_kinematic: bool = True,
+        use_dominant_graph: bool = True,
+        use_phase_mti: bool = True,
+        use_part_mamba: bool = True,
+        use_frequency: bool = True,
+        fusion: str = "concat",
+        kinematic_smooth: str = "none",
+        kinematic_residual: bool = False,
+        kinematic_gate_init: float = 1.0,
+        graph_residual_gate: bool = False,
+        graph_gate_init: float = 1.0,
+        phase_center_prior: float = 0.0,
+        original_joint_ids: Optional[Sequence[int]] = None,
+    ) -> None:
+        super().__init__()
+        if in_channels < 2:
+            raise ValueError("TT-PAMamba requires at least x/y coordinates")
+        if fusion not in {"concat", "gated"}:
+            raise ValueError("TT-PAMamba fusion must be 'concat' or 'gated'")
+        self.num_joints = num_joints
+        self.original_joint_ids = list(range(num_joints)) if original_joint_ids is None else [int(x) for x in original_joint_ids[:num_joints]]
+        self.joint_map = _joint_id_map(num_joints, self.original_joint_ids)
+        self.use_kinematic = bool(use_kinematic)
+        self.use_dominant_graph = bool(use_dominant_graph)
+        self.use_phase_mti = bool(use_phase_mti)
+        self.use_part_mamba = bool(use_part_mamba)
+        self.use_frequency = bool(use_frequency)
+        self.fusion = fusion
+        self.kinematic_residual = bool(kinematic_residual)
+        self.graph_residual_gate = bool(graph_residual_gate)
+        self.last_phase_attention: Optional[torch.Tensor] = None
+
+        if self.use_kinematic and self.kinematic_residual:
+            self.base_lifter = nn.Linear(in_channels, d_model)
+            self.lifter = KinematicFeatureLifting(
+                num_joints=num_joints,
+                d_model=d_model,
+                smooth_kernel=kinematic_smooth,
+                original_joint_ids=self.original_joint_ids,
+            )
+            self.kinematic_gate = nn.Parameter(torch.tensor(float(kinematic_gate_init)))
+        else:
+            self.base_lifter = None
+            self.kinematic_gate = None
+            self.lifter = (
+                KinematicFeatureLifting(
+                    num_joints=num_joints,
+                    d_model=d_model,
+                    smooth_kernel=kinematic_smooth,
+                    original_joint_ids=self.original_joint_ids,
+                )
+                if self.use_kinematic
+                else nn.Linear(in_channels, d_model)
+            )
+        self.spatial_blocks = nn.ModuleList(
+            [
+                DominantArmGraphBlock(
+                    num_joints=num_joints,
+                    channels=d_model,
+                    dropout=dropout,
+                    original_joint_ids=self.original_joint_ids,
+                )
+                for _ in range(spatial_layers)
+            ]
+        )
+        if self.graph_residual_gate:
+            self.graph_gate = nn.Parameter(torch.tensor(float(graph_gate_init)))
+        else:
+            self.graph_gate = None
+        self.phase_mti = PhaseAwareMTI(
+            channels=d_model,
+            dropout=dropout,
+            center_prior_strength=phase_center_prior,
+            original_joint_ids=self.original_joint_ids,
+            num_joints=num_joints,
+        )
+        self.joint_blocks = nn.ModuleList(
+            [
+                MambaTemporalBlock(d_model=d_model, expand=expand, kernel_size=kernel_size, dropout=dropout)
+                for _ in range(temporal_layers)
+            ]
+        )
+        self.part_blocks = nn.ModuleList(
+            [
+                MambaTemporalBlock(d_model=d_model, expand=expand, kernel_size=kernel_size, dropout=dropout)
+                for _ in range(max(1, temporal_layers // 2))
+            ]
+        )
+        self.freq_branch = FrequencyVelocityBranch(
+            d_model=d_model,
+            dropout=dropout,
+            original_joint_ids=self.original_joint_ids,
+            num_joints=num_joints,
+        )
+        self.norm = nn.LayerNorm(d_model)
+        self.freq_norm = nn.LayerNorm(d_model)
+        if self.fusion == "gated":
+            self.fusion_gate = nn.Linear(d_model * 3, 3)
+            head_in = d_model
+        else:
+            self.fusion_gate = None
+            head_in = d_model * 3
+        self.head = nn.Sequential(nn.Linear(head_in, d_model), nn.GELU(), nn.Dropout(dropout), nn.Linear(d_model, num_classes))
+
+    def _mean_original_joints(self, x: torch.Tensor, ids: List[int]) -> torch.Tensor:
+        valid_ids = [self.joint_map[idx] for idx in ids if idx in self.joint_map and self.joint_map[idx] < x.shape[2]]
+        if not valid_ids:
+            return x.new_zeros(x.shape[0], x.shape[1], x.shape[-1])
+        return x[:, :, valid_ids].mean(dim=2)
+
+    def _part_tokens(self, x: torch.Tensor, dominant_right: torch.Tensor) -> torch.Tensor:
+        right_arm = self._mean_original_joints(x, [2, 3, 4])
+        left_arm = self._mean_original_joints(x, [5, 6, 7])
+        torso = self._mean_original_joints(x, [1, 2, 5, 8, 11])
+        whole = x.mean(dim=2)
+        dominant = torch.where(dominant_right[:, None, None], right_arm, left_arm)
+        return torch.stack([dominant, torso, right_arm, left_arm, whole], dim=2)
+
+    def forward(self, x: torch.Tensor, mask: Optional[torch.Tensor] = None) -> torch.Tensor:
+        coords = x[..., :2]
+        dominant_right = _dominant_arm_from_motion(
+            coords,
+            mask,
+            right_wrist_idx=self.joint_map.get(4),
+            left_wrist_idx=self.joint_map.get(7),
+        )
+
+        if self.use_kinematic and self.kinematic_residual:
+            x = self.base_lifter(x) + self.kinematic_gate * self.lifter(x)
+        else:
+            x = self.lifter(x)
+        if self.use_dominant_graph:
+            for block in self.spatial_blocks:
+                graph_out = block(x, dominant_right)
+                if self.graph_residual_gate:
+                    x = x + self.graph_gate * (graph_out - x)
+                else:
+                    x = graph_out
+        if self.use_phase_mti:
+            x, phase_attention = self.phase_mti(x, coords=coords, dominant_right=dominant_right, mask=mask)
+            self.last_phase_attention = phase_attention.detach()
+        else:
+            self.last_phase_attention = None
+
+        b, t, j, d = x.shape
+        joint_seq = x.permute(0, 2, 1, 3).reshape(b * j, t, d)
+        for block in self.joint_blocks:
+            joint_seq = block(joint_seq)
+        joint_seq = joint_seq.reshape(b, j, t, d).permute(0, 2, 1, 3)
+
+        joint_frame = joint_seq.mean(dim=2)
+        if mask is None:
+            joint_pooled = joint_frame.mean(dim=1)
+        else:
+            joint_pooled = _masked_mean(joint_frame, mask, dim=1)
+
+        if self.use_part_mamba:
+            part_tokens = self._part_tokens(joint_seq, dominant_right)
+            _, _, p, _ = part_tokens.shape
+            part_seq = part_tokens.permute(0, 2, 1, 3).reshape(b * p, t, d)
+            for block in self.part_blocks:
+                part_seq = block(part_seq)
+            part_seq = part_seq.reshape(b, p, t, d).permute(0, 2, 1, 3)
+            part_frame = part_seq.mean(dim=2)
+            if mask is None:
+                part_pooled = part_frame.mean(dim=1)
+            else:
+                part_pooled = _masked_mean(part_frame, mask, dim=1)
+        else:
+            part_pooled = torch.zeros_like(joint_pooled)
+
+        if self.use_frequency:
+            freq_pooled = self.freq_branch(coords, mask)
+        else:
+            freq_pooled = torch.zeros_like(joint_pooled)
+
+        joint_feat = self.norm(joint_pooled)
+        part_feat = self.norm(part_pooled)
+        freq_feat = self.freq_norm(freq_pooled)
+        fused_concat = torch.cat([joint_feat, part_feat, freq_feat], dim=-1)
+        if self.fusion == "gated":
+            gate = torch.softmax(self.fusion_gate(fused_concat), dim=-1).unsqueeze(-1)
+            stacked = torch.stack([joint_feat, part_feat, freq_feat], dim=1)
+            fused = (gate * stacked).sum(dim=1)
+        else:
+            fused = fused_concat
+        return self.head(fused)
+
+
 def build_model(name: str, num_joints: int, in_channels: int, num_classes: int, kwargs: Optional[Dict] = None) -> nn.Module:
     kwargs = kwargs or {}
+    original_joint_ids = kwargs.pop("original_joint_ids", None)
     key = name.lower()
     if key == "tcn":
         return DilatedTCNClassifier(num_joints=num_joints, in_channels=in_channels, num_classes=num_classes, **kwargs)
     if key == "stgcn":
-        return STGCNClassifier(num_joints=num_joints, in_channels=in_channels, num_classes=num_classes, **kwargs)
+        return STGCNClassifier(
+            num_joints=num_joints,
+            in_channels=in_channels,
+            num_classes=num_classes,
+            original_joint_ids=original_joint_ids,
+            **kwargs,
+        )
     if key in {"mstgcn", "mst-gcn"}:
-        return MSTGCNClassifier(num_joints=num_joints, in_channels=in_channels, num_classes=num_classes, **kwargs)
+        return MSTGCNClassifier(
+            num_joints=num_joints,
+            in_channels=in_channels,
+            num_classes=num_classes,
+            original_joint_ids=original_joint_ids,
+            **kwargs,
+        )
     if key in {"transformer", "skeleton-transformer", "stformer"}:
         return SkeletonTransformerClassifier(
             num_joints=num_joints,
@@ -467,6 +971,14 @@ def build_model(name: str, num_joints: int, in_channels: int, num_classes: int, 
             num_classes=num_classes,
             **kwargs,
         )
+    if key in {"tt_pamamba", "tt-pamamba", "ttpamamba"}:
+        return TTPAMambaClassifier(
+            num_joints=num_joints,
+            in_channels=in_channels,
+            num_classes=num_classes,
+            original_joint_ids=original_joint_ids,
+            **kwargs,
+        )
     raise ValueError(f"Unknown model name: {name}")
 
 
@@ -477,4 +989,5 @@ def list_models() -> Dict[str, str]:
         "mstgcn": "Multi-scale spatiotemporal graph convolution network",
         "transformer": "Skeleton Transformer encoder",
         "tskel_mamba": "TSkel-Mamba style temporal state-space sequence model",
+        "tt_pamamba": "Table Tennis Phase-Aware Skeleton Mamba",
     }

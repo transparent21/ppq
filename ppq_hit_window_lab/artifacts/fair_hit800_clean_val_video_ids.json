@@ -1,0 +1,31 @@
+{
+  "name": "fair_hit800_clean_val_video_ids",
+  "description": "Fixed validation videos copied from the hit800ms_t48 clean stratified_group split for fair cross-window comparisons.",
+  "source_run": "runs/mstgcn_hit800ms_t48_stratified_group",
+  "split_method": "fixed_videos",
+  "video_ids": [
+    "007",
+    "015",
+    "019",
+    "020",
+    "024",
+    "028",
+    "029",
+    "033",
+    "037",
+    "039",
+    "043",
+    "044",
+    "059",
+    "062",
+    "066",
+    "067",
+    "068",
+    "081",
+    "088",
+    "090",
+    "100",
+    "102",
+    "103"
+  ]
+}

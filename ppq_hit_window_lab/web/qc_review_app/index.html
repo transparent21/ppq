@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>骨架动作质检</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101316;
+      --panel: #191f24;
+      --panel-2: #222932;
+      --line: #35404a;
+      --text: #edf2f4;
+      --muted: #9dacb8;
+      --accent: #2eb67d;
+      --warn: #f2a541;
+      --bad: #e85d75;
+      --blue: #4aa3ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 12px 16px;
+      background: rgba(16, 19, 22, 0.96);
+      border-bottom: 1px solid var(--line);
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 6px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    button, select, input, a.ghost {
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel-2);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+    }
+    button {
+      padding: 0 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--blue); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #07120d; font-weight: 700; }
+    button.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+    button.ghost { background: transparent; }
+    a.ghost {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 12px;
+      text-decoration: none;
+      background: transparent;
+    }
+    button.icon {
+      width: 34px;
+      padding: 0;
+      font-size: 17px;
+    }
+    select, input { padding: 0 10px; }
+    main { padding: 14px 16px 24px; }
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(5, max-content) 1fr max-content;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .field {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--panel);
+    }
+    .card.problem { border-color: var(--bad); }
+    .video-wrap {
+      position: relative;
+      background: #050607;
+      aspect-ratio: 16 / 9;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 4px 7px;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.68);
+      font-size: 12px;
+      color: #fff;
+    }
+    .badge.bad { background: rgba(232, 93, 117, 0.92); }
+    .card-body { padding: 10px; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+    .title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sub {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .problem-bar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .problem-types {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .problem-types button {
+      height: 32px;
+      padding: 0 8px;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .note-line {
+      display: grid;
+      grid-template-columns: 1fr max-content;
+      gap: 6px;
+    }
+    .note-line input { width: 100%; }
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+      color: var(--muted);
+    }
+    .empty {
+      padding: 38px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      max-width: min(520px, calc(100vw - 32px));
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #07120d;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      display: none;
+      z-index: 50;
+    }
+    .toast.show { display: block; }
+    @media (max-width: 900px) {
+      header { grid-template-columns: 1fr; }
+      .actions { justify-content: flex-start; }
+      .toolbar { grid-template-columns: 1fr 1fr; }
+      .field { justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>骨架动作质检</h1>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div class="actions">
+      <a class="ghost" href="/relabel.html">人工点选</a>
+      <button class="icon ghost" id="refreshBtn" title="刷新">↻</button>
+      <button class="primary" id="advanceBtn">确认本批并推进</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <label class="field">范围
+        <select id="scope">
+          <option value="all_dataset" selected>全部数据</option>
+          <option value="current">当前批次</option>
+          <option value="prefetch">预缓存</option>
+          <option value="all_loaded">全部已缓存</option>
+        </select>
+      </label>
+      <label class="field">视频
+        <select id="videoFilter"></select>
+      </label>
+      <label class="field">状态
+        <select id="status">
+          <option value="all">全部</option>
+          <option value="clean">未标记</option>
+          <option value="problem">已标记</option>
+        </select>
+      </label>
+      <label class="field">同屏
+        <select id="pageSize">
+          <option>12</option>
+          <option selected>24</option>
+          <option>36</option>
+          <option>48</option>
+        </select>
+      </label>
+      <button class="ghost" id="playAllBtn">全部播放</button>
+      <div></div>
+      <div class="field"><span id="pageInfo"></span></div>
+    </section>
+
+    <section id="grid" class="grid"></section>
+
+    <section class="pager">
+      <button class="icon ghost" id="prevBtn" title="上一页">‹</button>
+      <span id="pagerText"></span>
+      <button class="icon ghost" id="nextBtn" title="下一页">›</button>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      overview: null,
+      page: 1,
+      totalPages: 1,
+      clips: []
+    };
+    const problemTypes = ["丢点/缺帧", "跳到别人", "非击球者", "遮挡半身", "骨架错位", "其他"];
+    const $ = id => document.getElementById(id);
+
+    function toast(text) {
+      const el = $("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, {
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+      });
+      const payload = await res.json();
+      if (!res.ok || payload.ok === false) throw new Error(payload.error || "请求失败");
+      return payload;
+    }
+
+    async function loadOverview() {
+      state.overview = await api("/api/state");
+      renderMeta();
+      renderVideoFilter();
+    }
+
+    function renderMeta() {
+      const o = state.overview;
+      $("meta").innerHTML = [
+        `全量 ${o.dataset_sample_count} 动作 / ${o.dataset_video_count} 视频`,
+        `当前 ${o.current.join(", ") || "-"}`,
+        `预缓存 ${o.prefetch.join(", ") || "-"}`,
+        `问题动作 ${o.problem_segment_count}`,
+        `缓存目录 ${o.cache_dir}`
+      ].map(text => `<span class="chip">${text}</span>`).join("");
+    }
+
+    function renderVideoFilter() {
+      const old = $("videoFilter").value;
+      const scope = $("scope").value;
+      let ids = [];
+      if (scope === "all_dataset") ids = state.overview.all_video_ids;
+      else if (scope === "prefetch") ids = state.overview.prefetch;
+      else if (scope === "all_loaded") ids = [...state.overview.current, ...state.overview.prefetch];
+      else ids = state.overview.current;
+      $("videoFilter").innerHTML = `<option value="">全部</option>` + ids.map(id => `<option value="${id}">${id}</option>`).join("");
+      if (ids.includes(old)) $("videoFilter").value = old;
+      $("advanceBtn").style.display = scope === "current" ? "" : "none";
+    }
+
+    async function loadClips() {
+      const qs = new URLSearchParams({
+        scope: $("scope").value,
+        video_id: $("videoFilter").value,
+        status: $("status").value,
+        page: String(state.page),
+        page_size: $("pageSize").value
+      });
+      const payload = await api(`/api/clips?${qs.toString()}`);
+      state.clips = payload.clips;
+      state.totalPages = payload.total_pages;
+      state.page = payload.page;
+      $("pageInfo").textContent = `${payload.total} 个动作`;
+      $("pagerText").textContent = `${payload.page} / ${payload.total_pages}`;
+      $("prevBtn").disabled = payload.page <= 1;
+      $("nextBtn").disabled = payload.page >= payload.total_pages;
+      renderClips();
+    }
+
+    function clipCard(clip) {
+      const problem = clip.marked;
+      const note = problem && clip.problem.note ? clip.problem.note : "";
+      const type = problem && clip.problem.problem_type ? clip.problem.problem_type : "";
+      return `
+        <article class="card ${problem ? "problem" : ""}" data-segment="${clip.segment_id}">
+          <div class="video-wrap">
+            ${clip.exists ? `<video src="${clip.src}" muted autoplay loop playsinline preload="metadata"></video>` : ""}
+            <span class="badge ${problem ? "bad" : ""}">${problem ? "已标记" : clip.video_id}</span>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div>
+                <div class="title">${clip.segment_id} · ${clip.label_name}</div>
+                <div class="sub">hit ${clip.hit_frame ?? "-"} ${clip.quality_flags.length ? "· " + clip.quality_flags.join(", ") : ""}</div>
+              </div>
+              ${problem ? `<button class="ghost" data-action="unmark">撤销</button>` : ""}
+            </div>
+            <div class="problem-bar">
+              <div class="problem-types">
+                ${problemTypes.map(item => `<button class="${type === item ? "danger" : ""}" data-action="mark" data-type="${item}">${item}</button>`).join("")}
+              </div>
+              <div class="note-line">
+                <input data-role="note" value="${escapeHtml(note)}" placeholder="备注" />
+                <button data-action="mark-note">标记</button>
+              </div>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    function renderClips() {
+      const grid = $("grid");
+      if (!state.clips.length) {
+        grid.className = "";
+        grid.innerHTML = `<div class="empty">没有可显示的动作</div>`;
+        return;
+      }
+      grid.className = "grid";
+      grid.innerHTML = state.clips.map(clipCard).join("");
+      requestAnimationFrame(playAll);
+    }
+
+    async function markSegment(card, type) {
+      const segmentId = card.dataset.segment;
+      const note = card.querySelector("[data-role='note']").value.trim();
+      const buttons = card.querySelectorAll("button");
+      buttons.forEach(button => button.disabled = true);
+      card.classList.add("problem");
+      try {
+        await api("/api/mark", {
+          method: "POST",
+          body: JSON.stringify({ segment_id: segmentId, problem_type: type, note })
+        });
+        toast(`已保存 ${segmentId}`);
+        await reloadSoft();
+      } finally {
+        buttons.forEach(button => button.disabled = false);
+      }
+    }
+
+    async function unmarkSegment(card) {
+      const segmentId = card.dataset.segment;
+      await api("/api/unmark", {
+        method: "POST",
+        body: JSON.stringify({ segment_id: segmentId })
+      });
+      toast(`已撤销 ${segmentId}`);
+      await reloadSoft();
+    }
+
+    async function reloadSoft() {
+      await loadOverview();
+      await loadClips();
+    }
+
+    function playAll() {
+      document.querySelectorAll("video").forEach(video => {
+        video.muted = true;
+        video.loop = true;
+        const p = video.play();
+        if (p && p.catch) p.catch(() => {});
+      });
+    }
+
+    $("grid").addEventListener("click", async event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const card = event.target.closest(".card");
+      if (!card) return;
+      const action = button.dataset.action;
+      try {
+        if (action === "mark") await markSegment(card, button.dataset.type);
+        if (action === "mark-note") await markSegment(card, "其他");
+        if (action === "unmark") await unmarkSegment(card);
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+
+    $("grid").addEventListener("change", async event => {
+      const input = event.target.closest("[data-role='note']");
+      if (!input) return;
+      const card = event.target.closest(".card");
+      if (!card || !card.classList.contains("problem")) return;
+      const clip = state.clips.find(item => item.segment_id === card.dataset.segment);
+      const type = clip && clip.problem && clip.problem.problem_type ? clip.problem.problem_type : "其他";
+      try {
+        await markSegment(card, type);
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+
+    ["scope", "videoFilter", "status", "pageSize"].forEach(id => {
+      $(id).addEventListener("change", async () => {
+        if (id === "scope") renderVideoFilter();
+        state.page = 1;
+        await loadClips();
+      });
+    });
+
+    $("prevBtn").addEventListener("click", async () => {
+      if (state.page > 1) {
+        state.page -= 1;
+        await loadClips();
+      }
+    });
+    $("nextBtn").addEventListener("click", async () => {
+      if (state.page < state.totalPages) {
+        state.page += 1;
+        await loadClips();
+      }
+    });
+    $("refreshBtn").addEventListener("click", reloadSoft);
+    $("playAllBtn").addEventListener("click", playAll);
+    $("advanceBtn").addEventListener("click", async () => {
+      const yes = confirm("推进后会删除当前批次里未标记的问题动作缓存，保留已标记动作。");
+      if (!yes) return;
+      $("advanceBtn").disabled = true;
+      $("advanceBtn").textContent = "推进中";
+      try {
+        const payload = await api("/api/advance", { method: "POST", body: "{}" });
+        toast(`已推进，删除 ${payload.removed_segments.length} 个通过动作缓存`);
+        state.page = 1;
+        await reloadSoft();
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        $("advanceBtn").disabled = false;
+        $("advanceBtn").textContent = "确认本批并推进";
+      }
+    });
+
+    reloadSoft().catch(err => toast(err.message));
+  </script>
+</body>
+</html>

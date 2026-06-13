@@ -1,0 +1,33 @@
+{
+  "name": "qc_fixed_val_video_ids_seed42",
+  "description": "Fixed validation videos generated from the final QC 800ms/T48 dataset with stratified_group seed=42.",
+  "source_dataset": "ppq_hit_window_lab/artifacts/qc_window_datasets/qc_hit800ms_t48_dataset.json",
+  "split_method": "fixed_videos",
+  "seed": 42,
+  "val_ratio": 0.2,
+  "train_size": 2123,
+  "val_size": 484,
+  "video_ids": [
+    "006",
+    "015",
+    "019",
+    "020",
+    "024",
+    "028",
+    "029",
+    "030",
+    "037",
+    "038",
+    "043",
+    "044",
+    "059",
+    "068",
+    "070",
+    "071",
+    "084",
+    "087",
+    "100",
+    "107",
+    "109"
+  ]
+}

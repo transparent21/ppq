@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>重建结果复查</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101316;--panel:#191f24;--line:#35404a;--text:#edf2f4;--muted:#9dacb8;--accent:#2eb67d}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","Segoe UI",Arial,sans-serif}
+    header{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 16px;background:rgba(16,19,22,.96);border-bottom:1px solid var(--line)}
+    h1{margin:0;font-size:18px}.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px;color:var(--muted);font-size:13px}.chip{height:28px;display:inline-flex;align-items:center;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+    a,button,select{height:34px;border:1px solid var(--line);border-radius:6px;background:#222932;color:var(--text);font:inherit;font-size:14px;padding:0 10px;text-decoration:none;display:inline-flex;align-items:center}
+    main{padding:14px 16px 24px}.toolbar{display:grid;grid-template-columns:repeat(4,max-content) 1fr max-content;gap:10px;align-items:center;margin-bottom:14px;color:var(--muted);font-size:13px}.field{display:flex;align-items:center;gap:7px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.card{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}.video-wrap{position:relative;background:#050607;aspect-ratio:16/9}video{width:100%;height:100%;object-fit:contain;display:block}.badge{position:absolute;top:8px;left:8px;padding:4px 7px;border-radius:5px;background:rgba(0,0,0,.7);font-size:12px}.body{padding:10px}.title{font-weight:700;font-size:14px}.sub{margin-top:4px;color:var(--muted);font-size:12px}.pager{display:flex;justify-content:flex-end;gap:8px;align-items:center;color:var(--muted);margin-top:14px}
+  </style>
+</head>
+<body>
+  <header><div><h1>重建结果复查</h1><div class="meta" id="meta"></div></div><div style="display:flex;gap:8px"><a href="/">返回质检</a><a href="/relabel.html">人工点选</a><button id="refreshBtn">刷新</button></div></header>
+  <main>
+    <section class="toolbar">
+      <label class="field">视频 <select id="videoFilter"></select></label>
+      <label class="field">同屏 <select id="pageSize"><option>12</option><option selected>24</option><option>36</option><option>48</option></select></label>
+      <button id="playAllBtn">全部播放</button><span id="pageInfo"></span><div></div><span id="pagerText"></span>
+    </section>
+    <section id="grid" class="grid"></section>
+    <section class="pager"><button id="prevBtn">上一页</button><button id="nextBtn">下一页</button></section>
+  </main>
+  <script>
+    const state={page:1,totalPages:1,clips:[]}; const $=id=>document.getElementById(id);
+    async function api(path){const r=await fetch(path);const p=await r.json();if(!r.ok)throw new Error(p.error||"请求失败");return p}
+    function renderFilter(ids){const old=$("videoFilter").value;$("videoFilter").innerHTML='<option value="">全部</option>'+ids.map(id=>`<option value="${id}">${id}</option>`).join("");if(ids.includes(old))$("videoFilter").value=old}
+    async function loadClips(){const qs=new URLSearchParams({video_id:$("videoFilter").value,page:String(state.page),page_size:$("pageSize").value});const p=await api(`/api/relabel_review/clips?${qs}`);state.clips=p.clips;state.totalPages=p.total_pages;renderFilter(p.video_ids);$("meta").innerHTML=[`重建动作 ${p.total}`].map(x=>`<span class="chip">${x}</span>`).join("");$("pageInfo").textContent=`${p.total} 个动作`;$("pagerText").textContent=`${p.page} / ${p.total_pages}`;$("prevBtn").disabled=p.page<=1;$("nextBtn").disabled=p.page>=p.total_pages;renderCards()}
+    function renderCards(){$("grid").innerHTML=state.clips.map(c=>`<article class="card"><div class="video-wrap">${c.exists?`<video src="${c.src}" muted autoplay loop playsinline preload="metadata"></video>`:""}<span class="badge">${c.video_id}</span></div><div class="body"><div class="title">${c.segment_id} · ${c.label_name}</div><div class="sub">hit ${c.hit_frame} · ${c.browser_ready?"ready":"converting"}</div></div></article>`).join("");playAll()}
+    function playAll(){document.querySelectorAll("video").forEach(v=>{v.muted=true;v.loop=true;const p=v.play();if(p&&p.catch)p.catch(()=>{})})}
+    ["videoFilter","pageSize"].forEach(id=>$(id).addEventListener("change",async()=>{state.page=1;await loadClips()}));$("prevBtn").onclick=async()=>{if(state.page>1){state.page--;await loadClips()}};$("nextBtn").onclick=async()=>{if(state.page<state.totalPages){state.page++;await loadClips()}};$("refreshBtn").onclick=loadClips;$("playAllBtn").onclick=playAll;loadClips();
+  </script>
+</body>
+</html>

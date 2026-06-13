@@ -6,7 +6,7 @@ import random
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import torch
@@ -19,6 +19,8 @@ if str(ROOT) not in sys.path:
 from ppq_tcn_dataset.data_loaders import (
     build_train_val_datasets,
     collate_skeleton_batch,
+    list_joint_sets,
+    list_split_methods,
 )
 from src.action_models import build_model, list_models
 
@@ -51,19 +53,20 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--split_method",
         type=str,
-        default="group_random",
-        choices=["fixed_videos", "random", "stratified", "group_random", "group_kfold"],
+        default="stratified_group",
+        choices=list_split_methods(),
         help="Train/val split strategy",
     )
-    parser.add_argument("--val_ratio", type=float, default=0.2, help="Validation ratio for random/stratified/group splits")
-    parser.add_argument("--n_splits", type=int, default=5, help="Number of folds for group_kfold")
-    parser.add_argument("--fold_index", type=int, default=0, help="Fold index for group_kfold in [0, n_splits)")
-    parser.add_argument("--group_key", type=str, default="video_id", help="Group field for group_random/group_kfold")
+    parser.add_argument("--val_ratio", type=float, default=0.2, help="Validation ratio for ratio-based splits")
+    parser.add_argument("--n_splits", type=int, default=5, help="Number of folds for K-fold splits")
+    parser.add_argument("--fold_index", type=int, default=0, help="Fold index for K-fold splits in [0, n_splits)")
+    parser.add_argument("--group_key", type=str, default="video_id", help="Group field for group-based splits")
     parser.add_argument("--seq_len", type=int, default=48)
     parser.add_argument("--conf_threshold", type=float, default=0.2)
+    parser.add_argument("--joint_set", type=str, default="all", choices=list_joint_sets())
     parser.add_argument("--deduplicate", action="store_true")
 
-    parser.add_argument("--model", type=str, default="tcn", choices=["tcn", "stgcn", "mstgcn", "transformer", "tskel_mamba"])
+    parser.add_argument("--model", type=str, default="tcn", choices=["tcn", "stgcn", "mstgcn", "transformer", "tskel_mamba", "tt_pamamba"])
     parser.add_argument("--model_kwargs", type=str, default="{}", help="JSON dict, e.g. '{\"width\":256}'")
 
     parser.add_argument("--epochs", type=int, default=40)
@@ -84,6 +87,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--save_every", type=int, default=5)
     parser.add_argument("--eval_only", action="store_true")
     parser.add_argument("--checkpoint", type=str, default="")
+    parser.add_argument("--resume_auto", action="store_true", help="Resume from latest epoch checkpoint in output_dir")
     return parser.parse_args()
 
 
@@ -106,6 +110,7 @@ def prepare_dataloaders(args: argparse.Namespace):
         n_splits=args.n_splits,
         fold_index=args.fold_index,
         group_key=args.group_key,
+        joint_set=args.joint_set,
     )
 
     class_weights = bundle["class_weights"]
@@ -252,6 +257,38 @@ def save_confusion_matrix_csv(path: Path, cm: np.ndarray) -> None:
             w.writerow([str(i)] + cm[i].tolist())
 
 
+def latest_epoch_checkpoint(out_dir: Path) -> Optional[Path]:
+    candidates = []
+    for path in out_dir.glob("epoch_*.pt"):
+        stem = path.stem
+        try:
+            epoch = int(stem.split("_", 1)[1])
+        except (IndexError, ValueError):
+            continue
+        candidates.append((epoch, path))
+    if not candidates:
+        return None
+    return max(candidates, key=lambda item: item[0])[1]
+
+
+def load_history(out_dir: Path) -> List[Dict]:
+    history_path = out_dir / "history.json"
+    if not history_path.exists():
+        return []
+    with open(history_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def best_f1_from_history(history: List[Dict]) -> float:
+    if not history:
+        return -1.0
+    return max(float(row.get("val", {}).get("macro_f1", -1.0)) for row in history)
+
+
+def truncate_history_to_epoch(history: List[Dict], epoch: int) -> List[Dict]:
+    return [row for row in history if int(row.get("epoch", 0)) <= int(epoch)]
+
+
 def main() -> None:
     args = parse_args()
     set_seed(args.seed)
@@ -269,16 +306,36 @@ def main() -> None:
 
     device = torch.device(args.device)
     model_kwargs = json.loads(args.model_kwargs)
+    model_kwargs.setdefault("original_joint_ids", meta.get("joint_indices", list(range(meta.get("num_joints", 18)))))
     model = build_model(
         name=args.model,
-        num_joints=18,
+        num_joints=int(meta.get("num_joints", 18)),
         in_channels=3,
         num_classes=meta["num_classes"],
         kwargs=model_kwargs,
     ).to(device)
 
-    if args.checkpoint:
-        ckpt = torch.load(args.checkpoint, map_location="cpu")
+    history: List[Dict] = []
+    best_macro_f1 = -1.0
+    start_epoch = 1
+    resume_path = latest_epoch_checkpoint(out_dir) if args.resume_auto else None
+
+    if resume_path:
+        try:
+            ckpt = torch.load(resume_path, map_location="cpu", weights_only=False)
+        except TypeError:
+            ckpt = torch.load(resume_path, map_location="cpu")
+        model.load_state_dict(ckpt["model"])
+        resume_epoch = int(ckpt.get("epoch", len(history)))
+        history = truncate_history_to_epoch(load_history(out_dir), resume_epoch)
+        start_epoch = resume_epoch + 1
+        best_macro_f1 = best_f1_from_history(history)
+        print(f"Resuming from {resume_path} at epoch {start_epoch}")
+    elif args.checkpoint:
+        try:
+            ckpt = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
+        except TypeError:
+            ckpt = torch.load(args.checkpoint, map_location="cpu")
         model.load_state_dict(ckpt["model"])
 
     class_weights = class_weights.to(device)
@@ -301,6 +358,16 @@ def main() -> None:
     except TypeError:
         scaler = torch.amp.GradScaler(enabled=args.amp)
 
+    if resume_path:
+        if "optimizer" in ckpt:
+            optimizer.load_state_dict(ckpt["optimizer"])
+        if "scheduler" in ckpt:
+            scheduler.load_state_dict(ckpt["scheduler"])
+
+    if args.resume_auto and history and len(history) >= args.epochs:
+        print(f"Training already complete: history epochs={len(history)}, requested epochs={args.epochs}")
+        return
+
     if args.eval_only:
         val_met = run_one_epoch(
             model=model,
@@ -320,10 +387,7 @@ def main() -> None:
         print(json.dumps({"eval": {"loss": val_met["loss"], "acc": val_met["accuracy"], "macro_f1": val_met["macro_f1"]}}, ensure_ascii=False))
         return
 
-    history: List[Dict] = []
-    best_macro_f1 = -1.0
-
-    for epoch in range(1, args.epochs + 1):
+    for epoch in range(start_epoch, args.epochs + 1):
         t0 = time.time()
 
         train_met = run_one_epoch(

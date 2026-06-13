@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>动作人工点选</title>
+  <style>
+    :root { color-scheme: dark; --bg:#101316; --panel:#191f24; --line:#35404a; --text:#edf2f4; --muted:#9dacb8; --accent:#2eb67d; --bad:#e85d75; --blue:#4aa3ff; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:"Microsoft YaHei","Segoe UI",Arial,sans-serif; }
+    header { position:sticky; top:0; z-index:5; display:grid; grid-template-columns:1fr auto; gap:12px; align-items:center; padding:12px 16px; background:rgba(16,19,22,.96); border-bottom:1px solid var(--line); }
+    h1 { margin:0; font-size:18px; }
+    .meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:7px; color:var(--muted); font-size:13px; }
+    .chip { height:28px; display:inline-flex; align-items:center; padding:0 10px; border:1px solid var(--line); border-radius:6px; background:var(--panel); }
+    a, button, select { height:34px; border:1px solid var(--line); border-radius:6px; background:#222932; color:var(--text); font:inherit; font-size:14px; padding:0 10px; text-decoration:none; display:inline-flex; align-items:center; }
+    button { cursor:pointer; }
+    main { padding:14px 16px 24px; }
+    .toolbar { display:grid; grid-template-columns:repeat(4,max-content) 1fr max-content; gap:10px; align-items:center; margin-bottom:14px; color:var(--muted); font-size:13px; }
+    .field { display:flex; align-items:center; gap:7px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:12px; }
+    .card { border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--panel); }
+    .card.done { border-color:var(--accent); }
+    .image-wrap { position:relative; background:#050607; cursor:crosshair; }
+    .image-wrap img { display:block; width:100%; height:auto; }
+    .point { position:absolute; width:16px; height:16px; border:3px solid #07120d; background:var(--accent); border-radius:50%; transform:translate(-50%,-50%); box-shadow:0 0 0 2px #fff; pointer-events:none; }
+    .badge { position:absolute; top:8px; left:8px; padding:4px 7px; border-radius:5px; background:rgba(0,0,0,.7); font-size:12px; }
+    .body { padding:10px; }
+    .title { font-weight:700; font-size:14px; }
+    .sub { margin-top:4px; color:var(--muted); font-size:12px; }
+    .row { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+    .pager { display:flex; justify-content:flex-end; gap:8px; align-items:center; color:var(--muted); margin-top:14px; }
+    .toast { position:fixed; right:16px; bottom:16px; display:none; max-width:min(520px,calc(100vw - 32px)); padding:12px 14px; border-radius:8px; background:#07120d; border:1px solid var(--accent); }
+    .toast.show { display:block; }
+    @media(max-width:900px){ header,.toolbar{grid-template-columns:1fr 1fr;} .grid{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>动作人工点选</h1>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <a href="/">返回质检</a>
+      <button id="refreshBtn">刷新</button>
+    </div>
+  </header>
+  <main>
+    <section class="toolbar">
+      <label class="field">视频 <select id="videoFilter"></select></label>
+      <label class="field">状态 <select id="status"><option value="todo">未点选</option><option value="all">全部</option><option value="done">已点选</option></select></label>
+      <label class="field">同屏 <select id="pageSize"><option>12</option><option selected>24</option><option>36</option><option>48</option></select></label>
+      <span id="pageInfo"></span>
+      <div></div>
+      <span id="pagerText"></span>
+    </section>
+    <section id="grid" class="grid"></section>
+    <section class="pager">
+      <button id="prevBtn">上一页</button>
+      <button id="nextBtn">下一页</button>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script>
+    const state = { page: 1, totalPages: 1, rows: [], videoIds: [] };
+    const $ = id => document.getElementById(id);
+    function toast(text){ const el=$("toast"); el.textContent=text; el.classList.add("show"); clearTimeout(window.__t); window.__t=setTimeout(()=>el.classList.remove("show"),2200); }
+    async function api(path, options={}){ const res=await fetch(path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}}); const payload=await res.json(); if(!res.ok||payload.ok===false) throw new Error(payload.error||"请求失败"); return payload; }
+    function renderFilter(ids){ const old=$("videoFilter").value; $("videoFilter").innerHTML='<option value="">全部</option>'+ids.map(id=>`<option value="${id}">${id}</option>`).join(""); if(ids.includes(old)) $("videoFilter").value=old; }
+    async function loadRows(){
+      const qs=new URLSearchParams({video_id:$("videoFilter").value,status:$("status").value,page:String(state.page),page_size:$("pageSize").value});
+      const payload=await api(`/api/relabel/segments?${qs.toString()}`);
+      state.rows=payload.segments; state.totalPages=payload.total_pages; state.videoIds=payload.video_ids;
+      renderFilter(payload.video_ids);
+      $("meta").innerHTML=[`待点 ${payload.todo_count}`,`已点 ${payload.done_count}`,`目录 ${payload.postprocess_dir}`].map(x=>`<span class="chip">${x}</span>`).join("");
+      $("pageInfo").textContent=`${payload.total} 个动作`; $("pagerText").textContent=`${payload.page} / ${payload.total_pages}`;
+      $("prevBtn").disabled=payload.page<=1; $("nextBtn").disabled=payload.page>=payload.total_pages;
+      renderCards();
+    }
+    function card(row){
+      const p=row.point; const point=p?`<span class="point" style="left:${p.x_percent}%;top:${p.y_percent}%"></span>`:"";
+      return `<article class="card ${row.done?"done":""}" data-segment="${row.segment_id}">
+        <div class="image-wrap"><img src="${row.image_src}" alt="${row.segment_id}" />${point}<span class="badge">${row.done?"已点":"未点"}</span></div>
+        <div class="body"><div class="row"><div><div class="title">${row.segment_id} · ${row.label_name}</div><div class="sub">video ${row.video_id} · hit ${row.hit_frame} · ${row.reason||""}</div></div>${row.done?'<button data-action="unpoint">撤销</button>':""}</div></div>
+      </article>`;
+    }
+    function renderCards(){ $("grid").innerHTML=state.rows.map(card).join(""); }
+    async function savePoint(card, event){
+      const img=card.querySelector("img"); const rect=img.getBoundingClientRect();
+      const x_display=event.clientX-rect.left; const y_display=event.clientY-rect.top;
+      const x=x_display*img.naturalWidth/rect.width; const y=y_display*img.naturalHeight/rect.height;
+      const payload={segment_id:card.dataset.segment,x,y,x_percent:x_display/rect.width*100,y_percent:y_display/rect.height*100};
+      await api("/api/relabel/point",{method:"POST",body:JSON.stringify(payload)});
+      toast(`已保存 ${card.dataset.segment}`); await loadRows();
+    }
+    $("grid").addEventListener("click", async e=>{
+      const card=e.target.closest(".card"); if(!card) return;
+      try{
+        if(e.target.closest("[data-action='unpoint']")){ await api("/api/relabel/unpoint",{method:"POST",body:JSON.stringify({segment_id:card.dataset.segment})}); toast(`已撤销 ${card.dataset.segment}`); await loadRows(); return; }
+        if(e.target.tagName==="IMG") await savePoint(card,e);
+      }catch(err){ toast(err.message); }
+    });
+    ["videoFilter","status","pageSize"].forEach(id=>$(id).addEventListener("change",async()=>{state.page=1; await loadRows();}));
+    $("prevBtn").addEventListener("click",async()=>{ if(state.page>1){state.page--; await loadRows();}});
+    $("nextBtn").addEventListener("click",async()=>{ if(state.page<state.totalPages){state.page++; await loadRows();}});
+    $("refreshBtn").addEventListener("click",loadRows);
+    loadRows().catch(err=>toast(err.message));
+  </script>
+</body>
+</html>
