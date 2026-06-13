@@ -339,6 +339,16 @@ def paper_tables(rows: List[Dict]) -> str:
         ),
         "",
     ]
+    qc_upper_v4 = [r for r in rows if r["group"] == "qc_upper_v4_partquery"]
+    lines += [
+        "## Upper-Body QC 600ms TT-PAMamba-v4 PartQuery",
+        "",
+        table(
+            ["run", "joint_set", "dataset", "seq_len", "model", "best_epoch", "accuracy", "macro_f1"],
+            [[r["name"], r["joint_set"], r["dataset"], r["seq_len"], r["model"], r["best_epoch"], r["accuracy"], r["macro_f1"]] for r in qc_upper_v4],
+        ),
+        "",
+    ]
     return "\n".join(lines)
 
 

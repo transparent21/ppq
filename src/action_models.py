@@ -935,6 +935,249 @@ class TTPAMambaClassifier(nn.Module):
         return self.head(fused)
 
 
+class CosinePrototypeClassifier(nn.Module):
+    def __init__(self, in_features: int, num_classes: int, init_temperature: float = 10.0) -> None:
+        super().__init__()
+        self.prototypes = nn.Parameter(torch.randn(num_classes, in_features) * 0.02)
+        self.logit_scale = nn.Parameter(torch.log(torch.tensor(float(init_temperature))))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = F.normalize(x, dim=-1)
+        prototypes = F.normalize(self.prototypes, dim=-1)
+        return self.logit_scale.exp().clamp(max=100.0) * (x @ prototypes.t())
+
+
+class PartQueryTemporalPooling(nn.Module):
+    def __init__(
+        self,
+        d_model: int,
+        num_parts: int,
+        num_queries: int = 3,
+        phase_prior_strength: float = 1.5,
+        dropout: float = 0.2,
+    ) -> None:
+        super().__init__()
+        self.d_model = d_model
+        self.num_parts = num_parts
+        self.num_queries = num_queries
+        self.phase_prior_strength = float(phase_prior_strength)
+        self.query = nn.Parameter(torch.randn(num_queries, d_model) * 0.02)
+        self.part_bias = nn.Parameter(torch.zeros(num_queries, num_parts))
+        self.out = nn.Sequential(
+            nn.Linear(num_parts * num_queries * d_model, d_model),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(d_model, d_model),
+        )
+
+    def _phase_bias(self, t: int, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
+        centers = torch.linspace(0.25, 0.75, self.num_queries, device=device, dtype=dtype)
+        pos = torch.linspace(0.0, 1.0, t, device=device, dtype=dtype)
+        width = 0.22
+        return -0.5 * ((pos.unsqueeze(0) - centers.unsqueeze(1)) / width).pow(2)
+
+    def forward(self, x: torch.Tensor, mask: Optional[torch.Tensor]) -> torch.Tensor:
+        # x: [B, T, P, D]
+        b, t, p, d = x.shape
+        logits = torch.einsum("btpd,qd->bpqt", x, self.query) * (d ** -0.5)
+        logits = logits + self.part_bias[:, :p].t().unsqueeze(0).unsqueeze(-1)
+        if self.phase_prior_strength > 0:
+            bias = self._phase_bias(t, x.device, x.dtype)
+            logits = logits + self.phase_prior_strength * bias.unsqueeze(0).unsqueeze(0)
+        if mask is not None:
+            logits = logits.masked_fill(mask[:, None, None, :] <= 0, -1e4)
+        attn = torch.softmax(logits, dim=-1)
+        pooled = torch.einsum("bpqt,btpd->bpqd", attn, x)
+        return self.out(pooled.reshape(b, p * self.num_queries * d))
+
+
+class TTPAMambaV4PartQueryClassifier(nn.Module):
+    def __init__(
+        self,
+        num_joints: int,
+        in_channels: int,
+        num_classes: int,
+        d_model: int = 160,
+        num_part_layers: int = 3,
+        num_part_heads: int = 4,
+        expand: int = 2,
+        kernel_size: int = 5,
+        dropout: float = 0.25,
+        phase_prior_strength: float = 1.5,
+        original_joint_ids: Optional[Sequence[int]] = None,
+    ) -> None:
+        super().__init__()
+        if in_channels < 2:
+            raise ValueError("TT-PAMamba-v4 requires at least x/y coordinates")
+        self.num_joints = num_joints
+        self.in_channels = in_channels
+        self.original_joint_ids = list(range(num_joints)) if original_joint_ids is None else [int(x) for x in original_joint_ids[:num_joints]]
+        self.joint_map = _joint_id_map(num_joints, self.original_joint_ids)
+        self.num_parts = 5
+        self.last_part_query_attention: Optional[torch.Tensor] = None
+
+        self.arm_proj = nn.Sequential(nn.Linear(25, d_model), nn.LayerNorm(d_model), nn.GELU(), nn.Dropout(dropout))
+        self.body_proj = nn.Sequential(nn.Linear(11, d_model), nn.LayerNorm(d_model), nn.GELU(), nn.Dropout(dropout))
+        self.pos_embed = nn.Parameter(torch.randn(1, 512, self.num_parts, d_model) * 0.02)
+        self.part_type_embed = nn.Parameter(torch.randn(1, 1, self.num_parts, d_model) * 0.02)
+        self.part_blocks = nn.ModuleList(
+            [
+                MambaTemporalBlock(d_model=d_model, expand=expand, kernel_size=kernel_size, dropout=dropout)
+                for _ in range(num_part_layers)
+            ]
+        )
+        self.cross_part_mixer = nn.TransformerEncoderLayer(
+            d_model=d_model,
+            nhead=num_part_heads,
+            dim_feedforward=d_model * 2,
+            dropout=dropout,
+            activation="gelu",
+            batch_first=True,
+            norm_first=True,
+        )
+        self.pool = PartQueryTemporalPooling(
+            d_model=d_model,
+            num_parts=self.num_parts,
+            num_queries=3,
+            phase_prior_strength=phase_prior_strength,
+            dropout=dropout,
+        )
+        self.global_norm = nn.LayerNorm(d_model)
+        self.fuse = nn.Sequential(
+            nn.Linear(d_model * 2, d_model),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(d_model, d_model),
+            nn.LayerNorm(d_model),
+        )
+        self.classifier = CosinePrototypeClassifier(d_model, num_classes)
+
+    def _joint_conf_or_zeros(self, x: torch.Tensor, idx: Optional[int]) -> torch.Tensor:
+        if idx is None or idx >= x.shape[2] or x.shape[-1] < 3:
+            return x.new_zeros(x.shape[0], x.shape[1], 1)
+        return x[:, :, idx, 2:3]
+
+    def _mean_original_joints(self, coords: torch.Tensor, ids: List[int]) -> torch.Tensor:
+        valid_ids = [self.joint_map[idx] for idx in ids if idx in self.joint_map and self.joint_map[idx] < coords.shape[2]]
+        if not valid_ids:
+            return coords.new_zeros(coords.shape[0], coords.shape[1], coords.shape[-1])
+        return coords[:, :, valid_ids].mean(dim=2)
+
+    def _mean_conf(self, x: torch.Tensor, ids: List[int]) -> torch.Tensor:
+        valid_ids = [self.joint_map[idx] for idx in ids if idx in self.joint_map and self.joint_map[idx] < x.shape[2]]
+        if not valid_ids or x.shape[-1] < 3:
+            return x.new_zeros(x.shape[0], x.shape[1], 1)
+        return x[:, :, valid_ids, 2:3].mean(dim=2)
+
+    def _part_summary_features(self, x: torch.Tensor, coords: torch.Tensor, ids: List[int]) -> torch.Tensor:
+        valid_ids = [self.joint_map[idx] for idx in ids if idx in self.joint_map and self.joint_map[idx] < coords.shape[2]]
+        if not valid_ids:
+            return coords.new_zeros(coords.shape[0], coords.shape[1], 11)
+        part = coords[:, :, valid_ids]
+        center = part.mean(dim=2)
+        velocity = _temporal_delta(center)
+        speed = velocity.norm(dim=-1, keepdim=True)
+        spread = (part - center.unsqueeze(2)).norm(dim=-1).mean(dim=2, keepdim=True)
+        conf = self._mean_conf(x, ids)
+        anchor_a = part[:, :, 0] - center
+        anchor_b = part[:, :, min(1, len(valid_ids) - 1)] - center
+        return torch.cat([center, velocity, speed, spread, conf, anchor_a, anchor_b], dim=-1)
+
+    def _arm_features(
+        self,
+        x: torch.Tensor,
+        coords: torch.Tensor,
+        shoulder_orig: int,
+        elbow_orig: int,
+        wrist_orig: int,
+        relation: torch.Tensor,
+    ) -> torch.Tensor:
+        shoulder = _joint_or_zeros(coords, self.joint_map.get(shoulder_orig))
+        elbow = _joint_or_zeros(coords, self.joint_map.get(elbow_orig))
+        wrist = _joint_or_zeros(coords, self.joint_map.get(wrist_orig))
+        wrist_velocity = _temporal_delta(wrist)
+        elbow_velocity = _temporal_delta(elbow)
+        wrist_speed = wrist_velocity.norm(dim=-1, keepdim=True)
+        elbow_speed = elbow_velocity.norm(dim=-1, keepdim=True)
+        arm_angle = _joint_angle(shoulder, elbow, wrist).unsqueeze(-1)
+        wrist_accel = _temporal_delta(wrist_velocity)
+        curvature = wrist_accel.norm(dim=-1, keepdim=True) / (wrist_speed.pow(2) + 1e-4)
+        curvature = curvature.clamp(max=10.0)
+        conf = torch.cat(
+            [
+                self._joint_conf_or_zeros(x, self.joint_map.get(shoulder_orig)),
+                self._joint_conf_or_zeros(x, self.joint_map.get(elbow_orig)),
+                self._joint_conf_or_zeros(x, self.joint_map.get(wrist_orig)),
+            ],
+            dim=-1,
+        )
+        wrist_to_shoulder = wrist - shoulder
+        wrist_to_elbow = wrist - elbow
+        return torch.cat(
+            [
+                shoulder,
+                elbow,
+                wrist,
+                wrist_velocity,
+                elbow_velocity,
+                wrist_speed,
+                elbow_speed,
+                arm_angle,
+                curvature,
+                conf,
+                wrist_to_shoulder,
+                wrist_to_elbow,
+                relation,
+            ],
+            dim=-1,
+        )
+
+    def _build_part_tokens(self, x: torch.Tensor, dominant_right: torch.Tensor) -> torch.Tensor:
+        coords = x[..., :2]
+        right_wrist = _joint_or_zeros(coords, self.joint_map.get(4))
+        left_wrist = _joint_or_zeros(coords, self.joint_map.get(7))
+        right_speed = _temporal_delta(right_wrist).norm(dim=-1, keepdim=True)
+        left_speed = _temporal_delta(left_wrist).norm(dim=-1, keepdim=True)
+        right_relation = torch.cat([right_wrist - left_wrist, (right_wrist - left_wrist).norm(dim=-1, keepdim=True), right_speed - left_speed], dim=-1)
+        left_relation = torch.cat([left_wrist - right_wrist, (left_wrist - right_wrist).norm(dim=-1, keepdim=True), left_speed - right_speed], dim=-1)
+
+        right_arm = self.arm_proj(self._arm_features(x, coords, 2, 3, 4, right_relation))
+        left_arm = self.arm_proj(self._arm_features(x, coords, 5, 6, 7, left_relation))
+        selector = dominant_right[:, None, None]
+        dominant = torch.where(selector, right_arm, left_arm)
+        non_dominant = torch.where(selector, left_arm, right_arm)
+        torso = self.body_proj(self._part_summary_features(x, coords, [1, 2, 5, 8, 11]))
+        head = self.body_proj(self._part_summary_features(x, coords, [0, 14, 15, 16, 17]))
+        whole = self.body_proj(self._part_summary_features(x, coords, self.original_joint_ids))
+        return torch.stack([dominant, non_dominant, torso, head, whole], dim=2)
+
+    def forward(self, x: torch.Tensor, mask: Optional[torch.Tensor] = None) -> torch.Tensor:
+        coords = x[..., :2]
+        dominant_right = _dominant_arm_from_motion(
+            coords,
+            mask,
+            right_wrist_idx=self.joint_map.get(4),
+            left_wrist_idx=self.joint_map.get(7),
+        )
+        part_tokens = self._build_part_tokens(x, dominant_right)
+        b, t, p, d = part_tokens.shape
+        if t > self.pos_embed.shape[1]:
+            raise ValueError(f"Sequence length {t} exceeds max_len {self.pos_embed.shape[1]}")
+        part_tokens = part_tokens + self.pos_embed[:, :t, :p] + self.part_type_embed[:, :, :p]
+
+        part_seq = part_tokens.permute(0, 2, 1, 3).reshape(b * p, t, d)
+        for block in self.part_blocks:
+            part_seq = block(part_seq)
+        part_tokens = part_seq.reshape(b, p, t, d).permute(0, 2, 1, 3)
+
+        mixed = self.cross_part_mixer(part_tokens.reshape(b * t, p, d)).reshape(b, t, p, d)
+        pooled = self.pool(mixed, mask)
+        frame_tokens = mixed.mean(dim=2)
+        global_feat = frame_tokens.mean(dim=1) if mask is None else _masked_mean(frame_tokens, mask, dim=1)
+        fused = self.fuse(torch.cat([pooled, self.global_norm(global_feat)], dim=-1))
+        return self.classifier(fused)
+
+
 def build_model(name: str, num_joints: int, in_channels: int, num_classes: int, kwargs: Optional[Dict] = None) -> nn.Module:
     kwargs = kwargs or {}
     original_joint_ids = kwargs.pop("original_joint_ids", None)
@@ -979,6 +1222,14 @@ def build_model(name: str, num_joints: int, in_channels: int, num_classes: int, 
             original_joint_ids=original_joint_ids,
             **kwargs,
         )
+    if key in {"tt_pamamba_v4", "tt-pamamba-v4", "ttpamamba-v4", "tt_pamamba_v4_partquery"}:
+        return TTPAMambaV4PartQueryClassifier(
+            num_joints=num_joints,
+            in_channels=in_channels,
+            num_classes=num_classes,
+            original_joint_ids=original_joint_ids,
+            **kwargs,
+        )
     raise ValueError(f"Unknown model name: {name}")
 
 
@@ -990,4 +1241,5 @@ def list_models() -> Dict[str, str]:
         "transformer": "Skeleton Transformer encoder",
         "tskel_mamba": "TSkel-Mamba style temporal state-space sequence model",
         "tt_pamamba": "Table Tennis Phase-Aware Skeleton Mamba",
+        "tt_pamamba_v4": "TT-PAMamba-v4 with upper-body trajectory tokens and part-query temporal pooling",
     }

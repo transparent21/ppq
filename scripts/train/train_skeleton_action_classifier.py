@@ -66,7 +66,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--joint_set", type=str, default="all", choices=list_joint_sets())
     parser.add_argument("--deduplicate", action="store_true")
 
-    parser.add_argument("--model", type=str, default="tcn", choices=["tcn", "stgcn", "mstgcn", "transformer", "tskel_mamba", "tt_pamamba"])
+    parser.add_argument("--model", type=str, default="tcn", choices=["tcn", "stgcn", "mstgcn", "transformer", "tskel_mamba", "tt_pamamba", "tt_pamamba_v4"])
     parser.add_argument("--model_kwargs", type=str, default="{}", help="JSON dict, e.g. '{\"width\":256}'")
 
     parser.add_argument("--epochs", type=int, default=40)
