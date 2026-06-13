@@ -37,7 +37,7 @@ class Experiment:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser("Run hit-window skeleton experiments serially")
-    parser.add_argument("--suite", choices=["main", "ablation", "data", "kfold", "fair", "ttv2", "qc_600_focus", "qc_upper_body", "all"], default="main")
+    parser.add_argument("--suite", choices=["main", "ablation", "data", "kfold", "fair", "ttv2", "qc_600_focus", "qc_upper_body", "qc_upper_body_v3_strokelet", "all"], default="main")
     parser.add_argument("--prepare_data_windows", action="store_true")
     parser.add_argument("--resume_existing", action="store_true")
     parser.add_argument("--reuse_run", default="", help="Existing run directory name under runs/ for hit800 clean MST-GCN")
@@ -584,6 +584,23 @@ def qc_upper_body_experiments() -> List[Experiment]:
     return out
 
 
+def qc_upper_body_v3_strokelet_experiments() -> List[Experiment]:
+    return [
+        Experiment(
+            "qc600_upper_tt_pamamba_v3_strokelet_fixed",
+            "qc_upper_body_v3_strokelet",
+            "ppq_hit_window_lab/artifacts/qc_window_datasets/qc_hit600ms_t40_dataset.json",
+            40,
+            "tt_pamamba_v3",
+            {},
+            split_method="fixed_videos",
+            val_plan=qc_plan(),
+            description="Upper-body QC 600ms/T40 TT-PAMamba-v3 Strokelet Kinematic Mamba",
+            joint_set="upper_hips",
+        )
+    ]
+
+
 def experiments_for_suite(suite: str) -> List[Experiment]:
     groups = {
         "main": main_experiments(),
@@ -594,11 +611,12 @@ def experiments_for_suite(suite: str) -> List[Experiment]:
         "ttv2": ttv2_experiments(),
         "qc_600_focus": qc_600_focus_experiments(),
         "qc_upper_body": qc_upper_body_experiments(),
+        "qc_upper_body_v3_strokelet": qc_upper_body_v3_strokelet_experiments(),
     }
     if suite == "all":
         seen = set()
         out: List[Experiment] = []
-        for name in ["main", "ablation", "data", "kfold", "fair", "ttv2", "qc_600_focus", "qc_upper_body"]:
+        for name in ["main", "ablation", "data", "kfold", "fair", "ttv2", "qc_600_focus", "qc_upper_body", "qc_upper_body_v3_strokelet"]:
             for exp in groups[name]:
                 if exp.name in seen:
                     continue

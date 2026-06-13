@@ -1,0 +1,8 @@
+run,class_id,class_name,precision,recall,f1,support
+qc600_upper_tt_pamamba_v3_strokelet_fixed,0,backhand-block,0.9545454545454546,0.7590361445783133,0.8456375838926175,83
+qc600_upper_tt_pamamba_v3_strokelet_fixed,1,backhand-flick,0.723404255319149,0.9066666666666666,0.8047337278106509,75
+qc600_upper_tt_pamamba_v3_strokelet_fixed,2,backhand-topspin,0.55,0.5866666666666667,0.567741935483871,75
+qc600_upper_tt_pamamba_v3_strokelet_fixed,3,forehand-drive,0.6949152542372882,0.9111111111111111,0.7884615384615385,45
+qc600_upper_tt_pamamba_v3_strokelet_fixed,4,forehand-flick,0.851063829787234,0.46511627906976744,0.6015037593984962,86
+qc600_upper_tt_pamamba_v3_strokelet_fixed,5,forehand-lob,0.6666666666666666,0.4186046511627907,0.5142857142857143,43
+qc600_upper_tt_pamamba_v3_strokelet_fixed,6,forehand-topspin,0.5225225225225225,0.7532467532467533,0.6170212765957447,77

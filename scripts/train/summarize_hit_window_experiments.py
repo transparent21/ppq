@@ -339,6 +339,16 @@ def paper_tables(rows: List[Dict]) -> str:
         ),
         "",
     ]
+    qc_upper_v3 = [r for r in rows if r["group"] == "qc_upper_body_v3_strokelet"]
+    lines += [
+        "## Upper-Body QC TT-PAMamba-v3 Strokelet",
+        "",
+        table(
+            ["run", "joint_set", "dataset", "seq_len", "model", "best_epoch", "accuracy", "macro_f1", "overlap"],
+            [[r["name"], r["joint_set"], r["dataset"], r["seq_len"], r["model"], r["best_epoch"], r["accuracy"], r["macro_f1"], r["group_overlap_count"]] for r in qc_upper_v3],
+        ),
+        "",
+    ]
     return "\n".join(lines)
 
 
