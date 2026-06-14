@@ -37,7 +37,7 @@ class Experiment:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser("Run hit-window skeleton experiments serially")
-    parser.add_argument("--suite", choices=["main", "ablation", "data", "kfold", "fair", "ttv2", "qc_600_focus", "qc_upper_body", "all"], default="main")
+    parser.add_argument("--suite", choices=["main", "ablation", "data", "kfold", "fair", "ttv2", "qc_600_focus", "qc_upper_body", "qc_upper_body_v3_ablation_6class", "qc_upper_body_v3_default_noattn_6class", "all"], default="main")
     parser.add_argument("--prepare_data_windows", action="store_true")
     parser.add_argument("--resume_existing", action="store_true")
     parser.add_argument("--reuse_run", default="", help="Existing run directory name under runs/ for hit800 clean MST-GCN")
@@ -142,6 +142,10 @@ def qc_plan() -> str:
 
 def qc_dataset(window: str) -> str:
     return f"ppq_hit_window_lab/artifacts/qc_window_datasets/qc_{window}_dataset.json"
+
+
+def qc_6class_dataset() -> str:
+    return "ppq_hit_window_lab/artifacts/qc_window_datasets/qc_hit600ms_t40_6class_dataset.json"
 
 
 def qc_v2_ablation_kwargs(stage: str) -> Dict:
@@ -584,6 +588,54 @@ def qc_upper_body_experiments() -> List[Experiment]:
     return out
 
 
+def qc_upper_body_v3_ablation_6class_experiments() -> List[Experiment]:
+    plan = qc_plan()
+    dataset = qc_6class_dataset()
+    variants = [
+        ("qc600_6c_v3_full_fixed", {}),
+        ("qc600_6c_v3_raw_joint_token_fixed", {"tokenizer": "raw_joint"}),
+        ("qc600_6c_v3_no_dominant_arm_fixed", {"use_dominant_arm": False}),
+        ("qc600_6c_v3_no_velocity_fixed", {"use_velocity_features": False}),
+        ("qc600_6c_v3_no_geometry_fixed", {"use_geometry_features": False}),
+        ("qc600_6c_v3_no_micro_motion_fixed", {"use_micro_motion_features": False}),
+        ("qc600_6c_v3_no_temporal_scan_fixed", {"use_temporal_scan": False}),
+        ("qc600_6c_v3_no_part_branch_fixed", {"use_part_branch": False}),
+        ("qc600_6c_v3_no_motion_attention_fixed", {"use_motion_attention": False}),
+    ]
+    return [
+        Experiment(
+            name,
+            "qc_upper_body_v3_ablation_6class",
+            dataset,
+            40,
+            "tt_pamamba_v3",
+            kwargs,
+            split_method="fixed_videos",
+            val_plan=plan,
+            description=f"6-class upper-body QC 600ms/T40 TT-PAMamba-v3 ablation: {name}",
+            joint_set="upper_hips",
+        )
+        for name, kwargs in variants
+    ]
+
+
+def qc_upper_body_v3_default_noattn_6class_experiments() -> List[Experiment]:
+    return [
+        Experiment(
+            "qc600_6c_v3_default_noattn_fixed",
+            "qc_upper_body_v3_default_noattn_6class",
+            qc_6class_dataset(),
+            40,
+            "tt_pamamba_v3",
+            {},
+            split_method="fixed_videos",
+            val_plan=qc_plan(),
+            description="6-class upper-body QC 600ms/T40 TT-PAMamba-v3 default no-attention confirmation",
+            joint_set="upper_hips",
+        )
+    ]
+
+
 def experiments_for_suite(suite: str) -> List[Experiment]:
     groups = {
         "main": main_experiments(),
@@ -594,6 +646,8 @@ def experiments_for_suite(suite: str) -> List[Experiment]:
         "ttv2": ttv2_experiments(),
         "qc_600_focus": qc_600_focus_experiments(),
         "qc_upper_body": qc_upper_body_experiments(),
+        "qc_upper_body_v3_ablation_6class": qc_upper_body_v3_ablation_6class_experiments(),
+        "qc_upper_body_v3_default_noattn_6class": qc_upper_body_v3_default_noattn_6class_experiments(),
     }
     if suite == "all":
         seen = set()

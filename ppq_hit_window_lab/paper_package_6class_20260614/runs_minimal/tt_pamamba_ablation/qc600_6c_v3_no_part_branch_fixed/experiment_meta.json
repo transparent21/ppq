@@ -1,0 +1,19 @@
+{
+  "name": "qc600_6c_v3_no_part_branch_fixed",
+  "group": "qc_upper_body_v3_ablation_6class",
+  "description": "6-class upper-body QC 600ms/T40 TT-PAMamba-v3 ablation: qc600_6c_v3_no_part_branch_fixed",
+  "dataset": "ppq_hit_window_lab/artifacts/qc_window_datasets/qc_hit600ms_t40_6class_dataset.json",
+  "seq_len": 40,
+  "model": "tt_pamamba_v3",
+  "model_kwargs": {
+    "use_part_branch": false
+  },
+  "split_method": "fixed_videos",
+  "group_key": "video_id",
+  "n_splits": 5,
+  "fold_index": 0,
+  "val_plan": "ppq_hit_window_lab/artifacts/qc_window_datasets/qc_fixed_val_video_ids_seed42.json",
+  "joint_set": "upper_hips",
+  "seed": 42,
+  "suite_dir": "D:\\work\\ppq\\runs\\qc_upper_body_v3_ablation_6class_suite_20260613"
+}

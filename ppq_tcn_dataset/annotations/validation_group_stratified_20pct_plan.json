@@ -1,0 +1,168 @@
+{
+  "method": "group_stratified_fixed_20pct",
+  "generated_at": "2026-05-23",
+  "description": "Validation videos selected at video_id group level, independently per label, to approximate 20% validation samples per class without train/val video overlap.",
+  "video_ids": [
+    "006",
+    "007",
+    "014",
+    "015",
+    "017",
+    "020",
+    "024",
+    "025",
+    "035",
+    "036",
+    "037",
+    "044",
+    "056",
+    "063",
+    "064",
+    "068",
+    "073",
+    "108",
+    "109"
+  ],
+  "per_class": {
+    "0": {
+      "label_name": "backhand-block",
+      "target_sample_count": 88,
+      "selected_sample_count": 88,
+      "selected_video_ids": [
+        "035",
+        "036",
+        "037"
+      ],
+      "selected_video_counts": {
+        "035": 25,
+        "036": 22,
+        "037": 41
+      },
+      "class_total_samples": 440,
+      "class_val_ratio": 0.2
+    },
+    "1": {
+      "label_name": "backhand-flick",
+      "target_sample_count": 77,
+      "selected_sample_count": 77,
+      "selected_video_ids": [
+        "020",
+        "044",
+        "056"
+      ],
+      "selected_video_counts": {
+        "020": 28,
+        "044": 40,
+        "056": 9
+      },
+      "class_total_samples": 384,
+      "class_val_ratio": 0.2005
+    },
+    "2": {
+      "label_name": "backhand-topspin",
+      "target_sample_count": 80,
+      "selected_sample_count": 80,
+      "selected_video_ids": [
+        "063",
+        "064",
+        "068"
+      ],
+      "selected_video_counts": {
+        "063": 30,
+        "064": 20,
+        "068": 30
+      },
+      "class_total_samples": 400,
+      "class_val_ratio": 0.2
+    },
+    "3": {
+      "label_name": "forehand-drive",
+      "target_sample_count": 84,
+      "selected_sample_count": 45,
+      "selected_video_ids": [
+        "024"
+      ],
+      "selected_video_counts": {
+        "024": 45
+      },
+      "class_total_samples": 420,
+      "class_val_ratio": 0.1071
+    },
+    "4": {
+      "label_name": "forehand-flick",
+      "target_sample_count": 87,
+      "selected_sample_count": 87,
+      "selected_video_ids": [
+        "014",
+        "015",
+        "025"
+      ],
+      "selected_video_counts": {
+        "014": 50,
+        "015": 22,
+        "025": 15
+      },
+      "class_total_samples": 433,
+      "class_val_ratio": 0.2009
+    },
+    "5": {
+      "label_name": "forehand-lob",
+      "target_sample_count": 88,
+      "selected_sample_count": 88,
+      "selected_video_ids": [
+        "017",
+        "073",
+        "108"
+      ],
+      "selected_video_counts": {
+        "017": 77,
+        "073": 7,
+        "108": 4
+      },
+      "class_total_samples": 438,
+      "class_val_ratio": 0.2009
+    },
+    "6": {
+      "label_name": "forehand-topspin",
+      "target_sample_count": 88,
+      "selected_sample_count": 88,
+      "selected_video_ids": [
+        "006",
+        "007",
+        "109"
+      ],
+      "selected_video_counts": {
+        "006": 46,
+        "007": 31,
+        "109": 11
+      },
+      "class_total_samples": 442,
+      "class_val_ratio": 0.1991
+    }
+  },
+  "summary": {
+    "total_samples": 2957,
+    "val_samples": 553,
+    "train_samples": 2404,
+    "val_ratio": 0.187,
+    "val_hist": {
+      "0": 88,
+      "1": 77,
+      "2": 80,
+      "3": 45,
+      "4": 87,
+      "5": 88,
+      "6": 88
+    },
+    "train_hist": {
+      "0": 352,
+      "1": 307,
+      "2": 320,
+      "3": 375,
+      "4": 346,
+      "5": 350,
+      "6": 354
+    },
+    "val_video_count": 19
+  }
+}

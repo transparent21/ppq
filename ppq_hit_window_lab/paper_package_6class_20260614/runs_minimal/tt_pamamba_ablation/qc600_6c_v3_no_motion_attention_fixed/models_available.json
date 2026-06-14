@@ -1,0 +1,9 @@
+{
+  "tcn": "Dilated residual temporal convolution baseline",
+  "stgcn": "Spatial-temporal graph convolution network",
+  "mstgcn": "Multi-scale spatiotemporal graph convolution network",
+  "transformer": "Skeleton Transformer encoder",
+  "tskel_mamba": "TSkel-Mamba style temporal state-space sequence model",
+  "tt_pamamba": "Table Tennis Phase-Aware Skeleton Mamba",
+  "tt_pamamba_v3": "TT-PAMamba-v3 Strokelet Kinematic Mamba"
+}

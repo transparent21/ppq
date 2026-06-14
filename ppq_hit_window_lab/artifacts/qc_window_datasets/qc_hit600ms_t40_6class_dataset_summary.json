@@ -1,0 +1,31 @@
+{
+  "name": "qc_hit600ms_t40_6class_dataset",
+  "generated_at": "2026-06-13T12:20:57",
+  "source_dataset": "ppq_hit_window_lab\\artifacts\\qc_window_datasets\\qc_hit600ms_t40_dataset.json",
+  "total_samples": 2223,
+  "source_samples": 2607,
+  "dropped_samples": 384,
+  "dropped_label_counts": {
+    "forehand-topspin": 384
+  },
+  "label_names": {
+    "0": "backhand-block",
+    "1": "backhand-flick",
+    "2": "backhand-topspin",
+    "3": "forehand-drive",
+    "4": "forehand-flick",
+    "5": "forehand-lob"
+  },
+  "label_counts": {
+    "0": 413,
+    "1": 377,
+    "2": 375,
+    "3": 420,
+    "4": 424,
+    "5": 214
+  },
+  "video_count": 76,
+  "target_len": 40,
+  "window": "600ms/T40",
+  "joint_set_for_training": "upper_hips"
+}

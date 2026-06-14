@@ -1,0 +1,51 @@
+flowchart LR
+    X["输入骨架序列<br/>B x 40 x 14 x 3<br/>(x, y, confidence)"]
+    D["主导手臂估计<br/>比较左右手腕运动"]
+
+    subgraph S["Strokelet 运动学 Token 构造"]
+        S1["主导 wrist-elbow-shoulder 运动链"]
+        S2["相对轨迹<br/>6 维"]
+        S3["速度线索<br/>5 维"]
+        S4["几何线索<br/>2 维"]
+        S5["微运动描述子<br/>8 维"]
+        S6["置信度线索<br/>3 维"]
+        ST["Strokelet token<br/>24 维"]
+        S1 --> S2 --> ST
+        S1 --> S3 --> ST
+        S1 --> S4 --> ST
+        S1 --> S5 --> ST
+        S1 --> S6 --> ST
+    end
+
+    E["Strokelet 编码器<br/>LayerNorm + Linear + GELU + Dropout + Linear<br/>24 -> 160"]
+    PE["可学习位置嵌入"]
+
+    subgraph M["主时序分支"]
+        M0["Token 序列<br/>B x 40 x 160"]
+        M1["弱残差双向<br/>Mamba-style Scan"]
+        M2["弱残差双向<br/>Mamba-style Scan"]
+        M3["弱残差双向<br/>Mamba-style Scan"]
+        MN["LayerNorm"]
+        GP["门控平均池化<br/>B x 160"]
+        M0 --> M1 --> M2 --> M3 --> MN --> GP
+    end
+
+    subgraph P["部件级辅助分支"]
+        P0["5 个 part token<br/>dominant arm, right arm, left arm,<br/>torso, shoulders"]
+        P1["部件投影<br/>6 -> 160"]
+        P2["共享 Mamba Temporal Block"]
+        P3["部件维度平均"]
+        P4["门控平均池化 + LayerNorm<br/>B x 160"]
+        P0 --> P1 --> P2 --> P3 --> P4
+    end
+
+    F["弱残差融合<br/>main + part_gate * part"]
+    H["分类头<br/>Linear 160->160 + GELU + Dropout<br/>Linear 160->6"]
+    Y["类别 logits<br/>B x 6"]
+
+    X --> D --> S --> E --> PE --> M0
+    X --> P0
+    D --> P0
+    GP --> F
+    P4 --> F
+    F --> H --> Y

@@ -734,6 +734,336 @@ class FrequencyVelocityBranch(nn.Module):
         return self.proj(freq.reshape(freq.shape[0], -1))
 
 
+def _time_shift(x: torch.Tensor, offset: int) -> torch.Tensor:
+    if offset == 0 or x.shape[1] == 0:
+        return x
+    y = torch.empty_like(x)
+    if offset > 0:
+        y[:, :offset] = x[:, :1]
+        y[:, offset:] = x[:, :-offset]
+    else:
+        step = -offset
+        y[:, -step:] = x[:, -1:]
+        y[:, :-step] = x[:, step:]
+    return y
+
+
+class WeakBidirectionalMambaScan(nn.Module):
+    def __init__(
+        self,
+        d_model: int,
+        expand: int = 2,
+        kernel_size: int = 5,
+        dropout: float = 0.2,
+        gate_init: float = 0.1,
+    ) -> None:
+        super().__init__()
+        self.norm = nn.LayerNorm(d_model)
+        self.fwd = MambaTemporalBlock(d_model=d_model, expand=expand, kernel_size=kernel_size, dropout=dropout)
+        self.bwd = MambaTemporalBlock(d_model=d_model, expand=expand, kernel_size=kernel_size, dropout=dropout)
+        self.scan_gate = nn.Parameter(torch.tensor(float(gate_init)))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        base = self.norm(x)
+        fwd = self.fwd(base)
+        bwd = torch.flip(self.bwd(torch.flip(base, dims=[1])), dims=[1])
+        mixed = 0.5 * (fwd + bwd)
+        return x + self.scan_gate * (mixed - base)
+
+
+class StrokeletEncoder(nn.Module):
+    def __init__(self, in_features: int, d_model: int, dropout: float = 0.2) -> None:
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.LayerNorm(in_features),
+            nn.Linear(in_features, d_model),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(d_model, d_model),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.net(x)
+
+
+class TTPAMambaV3StrokeletClassifier(nn.Module):
+    """Strokelet kinematic Mamba for upper-body table-tennis actions."""
+
+    def __init__(
+        self,
+        num_joints: int,
+        in_channels: int,
+        num_classes: int,
+        d_model: int = 160,
+        temporal_layers: int = 3,
+        expand: int = 2,
+        kernel_size: int = 5,
+        dropout: float = 0.2,
+        max_len: int = 512,
+        scan_gate_init: float = 0.12,
+        part_gate_init: float = 0.08,
+        attention_gate_init: float = 0.05,
+        tokenizer: str = "strokelet",
+        use_dominant_arm: bool = True,
+        use_velocity_features: bool = True,
+        use_geometry_features: bool = True,
+        use_micro_motion_features: bool = True,
+        use_temporal_scan: bool = True,
+        use_part_branch: bool = True,
+        use_motion_attention: bool = False,
+        original_joint_ids: Optional[Sequence[int]] = None,
+    ) -> None:
+        super().__init__()
+        if in_channels < 2:
+            raise ValueError("TT-PAMamba-v3 requires at least x/y coordinates")
+        if tokenizer not in {"strokelet", "raw_joint"}:
+            raise ValueError("TT-PAMamba-v3 tokenizer must be 'strokelet' or 'raw_joint'")
+        self.num_joints = num_joints
+        self.in_channels = in_channels
+        self.original_joint_ids = list(range(num_joints)) if original_joint_ids is None else [int(x) for x in original_joint_ids[:num_joints]]
+        self.joint_map = _joint_id_map(num_joints, self.original_joint_ids)
+        self.d_model = d_model
+        self.tokenizer = tokenizer
+        self.use_dominant_arm = bool(use_dominant_arm)
+        self.use_velocity_features = bool(use_velocity_features)
+        self.use_geometry_features = bool(use_geometry_features)
+        self.use_micro_motion_features = bool(use_micro_motion_features)
+        self.use_temporal_scan = bool(use_temporal_scan)
+        self.use_part_branch = bool(use_part_branch)
+        self.use_motion_attention = bool(use_motion_attention)
+
+        if self.tokenizer == "raw_joint":
+            self.token_dim = num_joints * in_channels
+        else:
+            self.token_dim = 9
+            if self.use_velocity_features:
+                self.token_dim += 5
+            if self.use_geometry_features:
+                self.token_dim += 2
+            if self.use_micro_motion_features:
+                self.token_dim += 8
+        self.part_dim = 6
+
+        self.strokelet_encoder = StrokeletEncoder(self.token_dim, d_model=d_model, dropout=dropout)
+        self.pos_embed = nn.Parameter(torch.randn(1, max_len, d_model) * 0.02)
+        self.strokelet_scans = nn.ModuleList(
+            [
+                WeakBidirectionalMambaScan(
+                    d_model=d_model,
+                    expand=expand,
+                    kernel_size=kernel_size,
+                    dropout=dropout,
+                    gate_init=scan_gate_init,
+                )
+                for _ in range(temporal_layers)
+            ]
+        )
+
+        self.part_proj = nn.Sequential(
+            nn.LayerNorm(self.part_dim),
+            nn.Linear(self.part_dim, d_model),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(d_model, d_model),
+        )
+        self.part_scan = MambaTemporalBlock(d_model=d_model, expand=1, kernel_size=kernel_size, dropout=dropout)
+        self.part_gate = nn.Parameter(torch.tensor(float(part_gate_init)))
+
+        self.frame_gate = nn.Linear(d_model, 1)
+        self.motion_attn = nn.Linear(d_model, 1)
+        nn.init.zeros_(self.motion_attn.weight)
+        nn.init.zeros_(self.motion_attn.bias)
+        self.attention_gate = nn.Parameter(torch.tensor(float(attention_gate_init)))
+
+        self.norm = nn.LayerNorm(d_model)
+        self.part_norm = nn.LayerNorm(d_model)
+        self.head = nn.Sequential(
+            nn.Linear(d_model, d_model),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(d_model, num_classes),
+        )
+
+    def _select_joint_pair(
+        self,
+        right: torch.Tensor,
+        left: torch.Tensor,
+        dominant_right: torch.Tensor,
+    ) -> torch.Tensor:
+        if not self.use_dominant_arm:
+            return 0.5 * (right + left)
+        selector = dominant_right[:, None, None]
+        return torch.where(selector, right, left)
+
+    def _select_scalar_pair(
+        self,
+        right: torch.Tensor,
+        left: torch.Tensor,
+        dominant_right: torch.Tensor,
+    ) -> torch.Tensor:
+        if not self.use_dominant_arm:
+            return 0.5 * (right + left)
+        return torch.where(dominant_right[:, None], right, left)
+
+    def _mean_original_joints(self, x: torch.Tensor, ids: List[int]) -> torch.Tensor:
+        valid_ids = [self.joint_map[idx] for idx in ids if idx in self.joint_map and self.joint_map[idx] < x.shape[2]]
+        if not valid_ids:
+            return x.new_zeros(x.shape[0], x.shape[1], x.shape[-1])
+        return x[:, :, valid_ids].mean(dim=2)
+
+    def _token_features(self, x: torch.Tensor, dominant_right: torch.Tensor) -> torch.Tensor:
+        if self.tokenizer == "raw_joint":
+            return x.reshape(x.shape[0], x.shape[1], self.num_joints * self.in_channels)
+        return self._strokelet_features(x, dominant_right)
+
+    def _strokelet_features(self, x: torch.Tensor, dominant_right: torch.Tensor) -> torch.Tensor:
+        coords = x[..., :2]
+        conf = x[..., 2:3] if x.shape[-1] > 2 else x.new_ones(x.shape[0], x.shape[1], x.shape[2], 1)
+        velocity = _temporal_delta(coords)
+
+        right_shoulder = _joint_or_zeros(coords, self.joint_map.get(2))
+        right_elbow = _joint_or_zeros(coords, self.joint_map.get(3))
+        right_wrist = _joint_or_zeros(coords, self.joint_map.get(4))
+        left_shoulder = _joint_or_zeros(coords, self.joint_map.get(5))
+        left_elbow = _joint_or_zeros(coords, self.joint_map.get(6))
+        left_wrist = _joint_or_zeros(coords, self.joint_map.get(7))
+
+        shoulder = self._select_joint_pair(right_shoulder, left_shoulder, dominant_right)
+        elbow = self._select_joint_pair(right_elbow, left_elbow, dominant_right)
+        wrist = self._select_joint_pair(right_wrist, left_wrist, dominant_right)
+        wrist_vel = self._select_joint_pair(
+            _joint_or_zeros(velocity, self.joint_map.get(4)),
+            _joint_or_zeros(velocity, self.joint_map.get(7)),
+            dominant_right,
+        )
+        elbow_vel = self._select_joint_pair(
+            _joint_or_zeros(velocity, self.joint_map.get(3)),
+            _joint_or_zeros(velocity, self.joint_map.get(6)),
+            dominant_right,
+        )
+
+        torso = self._mean_original_joints(coords, [1, 2, 5, 8, 11])
+        features = [
+            wrist - shoulder,
+            elbow - shoulder,
+            shoulder - torso,
+        ]
+
+        if self.use_velocity_features:
+            wrist_speed = wrist_vel.norm(dim=-1, keepdim=True)
+            features += [
+                wrist_vel,
+                elbow_vel,
+                _temporal_delta(wrist_speed),
+            ]
+
+        if self.use_geometry_features:
+            wrist_prev = _time_shift(wrist, 1)
+            wrist_next = _time_shift(wrist, -1)
+            prev_vec = wrist - wrist_prev
+            next_vec = wrist_next - wrist
+            cross = prev_vec[..., :1] * next_vec[..., 1:2] - prev_vec[..., 1:2] * next_vec[..., :1]
+            denom = prev_vec.norm(dim=-1, keepdim=True).clamp(min=1e-6) * next_vec.norm(dim=-1, keepdim=True).clamp(min=1e-6)
+            curvature = cross / denom
+            arm_angle = _joint_angle(shoulder, elbow, wrist).unsqueeze(-1)
+            features += [
+                _temporal_delta(arm_angle),
+                curvature,
+            ]
+
+        if self.use_micro_motion_features:
+            features += [
+                _time_shift(wrist, -1) - _time_shift(wrist, 1),
+                _time_shift(elbow, -1) - _time_shift(elbow, 1),
+                _time_shift(wrist, -2) - _time_shift(wrist, 2),
+                _time_shift(elbow, -2) - _time_shift(elbow, 2),
+            ]
+
+        right_conf = _joint_or_zeros(conf, self.joint_map.get(4)).squeeze(-1)
+        left_conf = _joint_or_zeros(conf, self.joint_map.get(7)).squeeze(-1)
+        wrist_conf = self._select_scalar_pair(right_conf, left_conf, dominant_right).unsqueeze(-1)
+        right_elbow_conf = _joint_or_zeros(conf, self.joint_map.get(3)).squeeze(-1)
+        left_elbow_conf = _joint_or_zeros(conf, self.joint_map.get(6)).squeeze(-1)
+        elbow_conf = self._select_scalar_pair(right_elbow_conf, left_elbow_conf, dominant_right).unsqueeze(-1)
+        right_shoulder_conf = _joint_or_zeros(conf, self.joint_map.get(2)).squeeze(-1)
+        left_shoulder_conf = _joint_or_zeros(conf, self.joint_map.get(5)).squeeze(-1)
+        shoulder_conf = self._select_scalar_pair(right_shoulder_conf, left_shoulder_conf, dominant_right).unsqueeze(-1)
+        features += [wrist_conf, elbow_conf, shoulder_conf]
+
+        return torch.cat(features, dim=-1)
+
+    def _part_motion_tokens(self, x: torch.Tensor, dominant_right: torch.Tensor) -> torch.Tensor:
+        coords = x[..., :2]
+        conf = x[..., 2:3] if x.shape[-1] > 2 else x.new_ones(x.shape[0], x.shape[1], x.shape[2], 1)
+        velocity = _temporal_delta(coords)
+
+        def part(ids: List[int]) -> torch.Tensor:
+            pos = self._mean_original_joints(coords, ids)
+            vel = self._mean_original_joints(velocity, ids)
+            c = self._mean_original_joints(conf, ids)
+            speed = vel.norm(dim=-1, keepdim=True)
+            return torch.cat([pos, vel, speed, c], dim=-1)
+
+        right_arm = part([2, 3, 4])
+        left_arm = part([5, 6, 7])
+        torso = part([1, 2, 5, 8, 11])
+        shoulders = part([2, 5])
+        dominant = self._select_joint_pair(right_arm, left_arm, dominant_right)
+        return torch.stack([dominant, right_arm, left_arm, torso, shoulders], dim=2)
+
+    def _gated_mean_pool(self, x: torch.Tensor, mask: Optional[torch.Tensor]) -> torch.Tensor:
+        gate = torch.sigmoid(self.frame_gate(x))
+        if mask is not None:
+            gate = gate * mask.unsqueeze(-1).to(dtype=x.dtype)
+        den = gate.sum(dim=1).clamp(min=1e-6)
+        return (x * gate).sum(dim=1) / den
+
+    def _motion_attention_pool(self, x: torch.Tensor, mask: Optional[torch.Tensor]) -> torch.Tensor:
+        scores = self.motion_attn(x).squeeze(-1)
+        if mask is not None:
+            scores = scores.masked_fill(mask <= 0, -1e4)
+        weights = torch.softmax(scores, dim=1).unsqueeze(-1)
+        return (x * weights).sum(dim=1)
+
+    def forward(self, x: torch.Tensor, mask: Optional[torch.Tensor] = None) -> torch.Tensor:
+        coords = x[..., :2]
+        dominant_right = _dominant_arm_from_motion(
+            coords,
+            mask,
+            right_wrist_idx=self.joint_map.get(4),
+            left_wrist_idx=self.joint_map.get(7),
+        )
+
+        token_features = self._token_features(x, dominant_right)
+        token = self.strokelet_encoder(token_features)
+        if token.shape[1] > self.pos_embed.shape[1]:
+            raise ValueError(f"Sequence length {token.shape[1]} exceeds max_len {self.pos_embed.shape[1]}")
+        token = token + self.pos_embed[:, : token.shape[1], :]
+        if self.use_temporal_scan:
+            for block in self.strokelet_scans:
+                token = block(token)
+        token = self.norm(token)
+
+        main_pool = self._gated_mean_pool(token, mask)
+        if self.use_motion_attention:
+            attn_pool = self._motion_attention_pool(token, mask)
+            pooled = main_pool + self.attention_gate * (attn_pool - main_pool)
+        else:
+            pooled = main_pool
+
+        if self.use_part_branch:
+            part_tokens = self._part_motion_tokens(x, dominant_right)
+            b, t, p, _ = part_tokens.shape
+            part_seq = self.part_proj(part_tokens).permute(0, 2, 1, 3).reshape(b * p, t, self.d_model)
+            part_seq = self.part_scan(part_seq)
+            part_seq = part_seq.reshape(b, p, t, self.d_model).permute(0, 2, 1, 3)
+            part_frame = part_seq.mean(dim=2)
+            part_pool = self.part_norm(self._gated_mean_pool(part_frame, mask))
+            pooled = pooled + self.part_gate * part_pool
+
+        return self.head(pooled)
+
+
 class TTPAMambaClassifier(nn.Module):
     def __init__(
         self,
@@ -979,6 +1309,14 @@ def build_model(name: str, num_joints: int, in_channels: int, num_classes: int, 
             original_joint_ids=original_joint_ids,
             **kwargs,
         )
+    if key in {"tt_pamamba_v3", "tt-pamamba-v3", "ttpamamba-v3", "strokelet"}:
+        return TTPAMambaV3StrokeletClassifier(
+            num_joints=num_joints,
+            in_channels=in_channels,
+            num_classes=num_classes,
+            original_joint_ids=original_joint_ids,
+            **kwargs,
+        )
     raise ValueError(f"Unknown model name: {name}")
 
 
@@ -990,4 +1328,5 @@ def list_models() -> Dict[str, str]:
         "transformer": "Skeleton Transformer encoder",
         "tskel_mamba": "TSkel-Mamba style temporal state-space sequence model",
         "tt_pamamba": "Table Tennis Phase-Aware Skeleton Mamba",
+        "tt_pamamba_v3": "TT-PAMamba-v3 Strokelet Kinematic Mamba",
     }

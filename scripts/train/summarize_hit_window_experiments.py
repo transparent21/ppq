@@ -160,6 +160,99 @@ def table(headers: List[str], rows: List[List]) -> str:
     return "\n".join(lines)
 
 
+def v3_ablation_rows(rows: List[Dict]) -> List[Dict]:
+    order = {
+        "qc600_6c_v3_default_noattn_fixed": 0,
+        "qc600_6c_v3_no_motion_attention_fixed": 1,
+        "qc600_6c_v3_full_fixed": 2,
+        "qc600_6c_v3_raw_joint_token_fixed": 3,
+        "qc600_6c_v3_no_dominant_arm_fixed": 4,
+        "qc600_6c_v3_no_velocity_fixed": 5,
+        "qc600_6c_v3_no_geometry_fixed": 6,
+        "qc600_6c_v3_no_micro_motion_fixed": 7,
+        "qc600_6c_v3_no_temporal_scan_fixed": 8,
+        "qc600_6c_v3_no_part_branch_fixed": 9,
+    }
+    selected = [
+        r
+        for r in rows
+        if r["group"] in {"qc_upper_body_v3_ablation_6class", "qc_upper_body_v3_default_noattn_6class"}
+    ]
+    return sorted(selected, key=lambda r: (order.get(r["name"], 99), r["name"]))
+
+
+def resolved_v3_kwargs(row: Dict) -> Dict:
+    kwargs = dict(row.get("model_kwargs", {}))
+    legacy_attention_on = row.get("name") == "qc600_6c_v3_full_fixed"
+    return {
+        "tokenizer": kwargs.get("tokenizer", "strokelet"),
+        "use_dominant_arm": kwargs.get("use_dominant_arm", True),
+        "use_velocity_features": kwargs.get("use_velocity_features", True),
+        "use_geometry_features": kwargs.get("use_geometry_features", True),
+        "use_micro_motion_features": kwargs.get("use_micro_motion_features", True),
+        "use_temporal_scan": kwargs.get("use_temporal_scan", True),
+        "use_part_branch": kwargs.get("use_part_branch", True),
+        "use_motion_attention": kwargs.get("use_motion_attention", True if legacy_attention_on else False),
+    }
+
+
+def v3_ablation_markdown(rows: List[Dict]) -> str:
+    selected = v3_ablation_rows(rows)
+    full = next((r for r in selected if r["name"] == "qc600_6c_v3_default_noattn_fixed"), None)
+    if full is None:
+        full = next((r for r in selected if r["name"] == "qc600_6c_v3_no_motion_attention_fixed"), None)
+    full_f1 = full.get("macro_f1", "") if full else ""
+    table_rows = []
+    for row in selected:
+        kwargs = resolved_v3_kwargs(row)
+        macro_f1 = row.get("macro_f1", "")
+        delta = ""
+        if isinstance(macro_f1, float) and isinstance(full_f1, float):
+            delta = macro_f1 - full_f1
+        table_rows.append(
+            [
+                row["name"],
+                kwargs["tokenizer"],
+                kwargs["use_dominant_arm"],
+                kwargs["use_velocity_features"],
+                kwargs["use_geometry_features"],
+                kwargs["use_micro_motion_features"],
+                kwargs["use_temporal_scan"],
+                kwargs["use_part_branch"],
+                kwargs["use_motion_attention"],
+                row["best_epoch"],
+                row["accuracy"],
+                row["macro_f1"],
+                delta,
+            ]
+        )
+    return "\n".join(
+        [
+            "# TT-PAMamba-v3 6-Class Ablation",
+            "",
+            table(
+                [
+                    "run",
+                    "tokenizer",
+                    "dominant_arm",
+                    "velocity",
+                    "geometry",
+                    "micro_motion",
+                    "temporal_scan",
+                    "part_branch",
+                    "motion_attention",
+                    "best_epoch",
+                    "accuracy",
+                    "macro_f1",
+                    "delta_vs_noattn",
+                ],
+                table_rows,
+            ),
+            "",
+        ]
+    )
+
+
 def paper_tables(rows: List[Dict]) -> str:
     lines = ["# Hit-Window Experiment Tables", ""]
     main = [r for r in rows if r["group"] in {"main", "existing"}]
@@ -339,6 +432,13 @@ def paper_tables(rows: List[Dict]) -> str:
         ),
         "",
     ]
+    qc_upper_v3 = v3_ablation_rows(rows)
+    lines += [
+        "## Upper-Body QC 600ms TT-PAMamba-v3 6-Class Ablation",
+        "",
+        v3_ablation_markdown(qc_upper_v3).replace("# TT-PAMamba-v3 6-Class Ablation\n\n", "").rstrip(),
+        "",
+    ]
     return "\n".join(lines)
 
 
@@ -377,6 +477,7 @@ def main() -> None:
     with open(output_dir / "experiment_summary.json", "w", encoding="utf-8") as f:
         json.dump(summaries, f, ensure_ascii=False, indent=2)
     (output_dir / "paper_tables.md").write_text(paper_tables(summaries), encoding="utf-8")
+    (output_dir / "v3_ablation_table.md").write_text(v3_ablation_markdown(summaries), encoding="utf-8")
     write_per_class(output_dir / "per_class_recall.csv", summaries)
     print(json.dumps({"runs": len(summaries), "output_dir": str(output_dir)}, ensure_ascii=False, indent=2))
 
